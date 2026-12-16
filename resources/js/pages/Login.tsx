@@ -42,11 +42,11 @@ export default function Login() {
     };
 
     return (
-        <main className="relative min-h-screen overflow-hidden bg-[#eef1ff] text-[#171d4a]">
+        <main className="admin-login-page relative min-h-screen overflow-hidden bg-[#FAF6EF] text-[#211B2D]">
             <Head title="Admin Login" />
-            <div className="absolute top-0 left-0 h-44 w-44 rounded-br-full bg-[#a9b0ff]/55" />
-            <div className="absolute bottom-0 left-0 h-52 w-52 rounded-tr-full bg-[#8e95f7]/55" />
-            <div className="absolute top-0 right-0 h-64 w-64 rounded-bl-full bg-[#d8dcff]/45" />
+            <div className="absolute top-0 left-0 h-44 w-44 rounded-br-full bg-[#E3D7E4]/55" />
+            <div className="absolute bottom-0 left-0 h-52 w-52 rounded-tr-full bg-[#D8C8D9]/55" />
+            <div className="absolute top-0 right-0 h-64 w-64 rounded-bl-full bg-[#EFE7F0]/45" />
 
             <div className="relative mx-auto flex min-h-screen w-full max-w-[1500px] items-center justify-center px-5 py-10 sm:px-8 lg:px-14">
                 <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
@@ -56,40 +56,40 @@ export default function Login() {
                                 <CompassLogo className="h-[60px] w-[60px]" />
                             </div>
                             <div>
-                                <h2 className="ui-heading tracking-tight text-[#17216b]">
+                                <h2 className="ui-heading tracking-tight text-[#211B2D]">
                                     Maths Compass
                                 </h2>
-                                <p className="ui-subheading mt-1 tracking-[0.18em] text-[#3d4385]">
+                                <p className="ui-subheading mt-1 tracking-[0.18em] text-[#625964]">
                                     Learn · Practice · Improve
                                 </p>
                             </div>
                         </div>
 
                         <div className="max-w-xl">
-                            <h1 className="text-5xl leading-tight font-bold tracking-tight text-[#17216b] xl:text-6xl">
+                            <h1 className="text-5xl leading-tight font-bold tracking-tight text-[#211B2D] xl:text-6xl">
                                 Welcome{' '}
-                                <span className="text-[#7747ff]">Back!</span>
+                                <span className="text-[#713D78]">Back!</span>
                                 <br />
                                 <span className="text-4xl xl:text-[42px]">
                                     Admin Portal
                                 </span>
                             </h1>
-                            <p className="mt-6 max-w-lg text-lg leading-8 text-[#424b80]">
+                            <p className="mt-6 max-w-lg text-lg leading-8 text-[#625964]">
                                 Manage questions, track performance and build a
                                 better learning experience.
                             </p>
 
                             <div className="mt-10 flex items-center gap-5">
-                                <span className="text-5xl font-bold text-[#7c55ff]">
+                                <span className="text-5xl font-bold text-[#713D78]">
                                     π
                                 </span>
-                                <span className="text-5xl font-bold text-[#5c68df]">
+                                <span className="text-5xl font-bold text-[#4B354F]">
                                     ÷
                                 </span>
-                                <span className="text-5xl font-bold text-[#7c55ff]">
+                                <span className="text-5xl font-bold text-[#713D78]">
                                     +
                                 </span>
-                                <span className="text-5xl font-bold text-[#5c68df]">
+                                <span className="text-5xl font-bold text-[#4B354F]">
                                     √
                                 </span>
                             </div>
@@ -105,58 +105,58 @@ export default function Login() {
                                     cx="310"
                                     cy="272"
                                     rx="245"
-                                    fill="#c8cdf8"
+                                    fill="#E3D7E4"
                                     opacity=".55"
                                 />
                                 <path
                                     d="M98 214h270l-35 58H122l-24-58Z"
-                                    fill="#3f3b9f"
+                                    fill="#4B354F"
                                 />
                                 <path
                                     d="M118 155h270l-34 58H95l23-58Z"
-                                    fill="#6750e8"
+                                    fill="#95649B"
                                 />
                                 <path
                                     d="M143 96h270l-35 58H119l24-58Z"
-                                    fill="#5447d7"
+                                    fill="#713D78"
                                 />
                                 <path
                                     d="M151 106h254"
-                                    stroke="#dddfff"
+                                    stroke="#EFE7F0"
                                     strokeWidth="8"
                                 />
                                 <path
                                     d="M128 165h254"
-                                    stroke="#dddfff"
+                                    stroke="#EFE7F0"
                                     strokeWidth="8"
                                 />
                                 <path
                                     d="M105 224h254"
-                                    stroke="#dddfff"
+                                    stroke="#EFE7F0"
                                     strokeWidth="8"
                                 />
                                 <path
                                     d="M270 95 201 69l69-26 69 26-69 26Z"
-                                    fill="#192064"
+                                    fill="#4B354F"
                                 />
                                 <path
                                     d="M270 95v52"
-                                    stroke="#192064"
+                                    stroke="#4B354F"
                                     strokeWidth="8"
                                 />
                                 <path
                                     d="M212 70v29"
-                                    stroke="#192064"
+                                    stroke="#4B354F"
                                     strokeWidth="7"
                                 />
                                 <path
                                     d="M328 70v29"
-                                    stroke="#192064"
+                                    stroke="#4B354F"
                                     strokeWidth="7"
                                 />
                                 <path
                                     d="M319 80 352 141"
-                                    stroke="#ffad32"
+                                    stroke="#B88A4A"
                                     strokeWidth="7"
                                 />
                                 <rect
@@ -165,7 +165,7 @@ export default function Login() {
                                     width="132"
                                     height="126"
                                     rx="18"
-                                    fill="#6f62e8"
+                                    fill="#95649B"
                                     transform="rotate(7 397 137)"
                                 />
                                 <rect
@@ -174,7 +174,7 @@ export default function Login() {
                                     width="102"
                                     height="34"
                                     rx="7"
-                                    fill="#b8c9ff"
+                                    fill="#E3D7E4"
                                     transform="rotate(7 412 152)"
                                 />
                                 {[
@@ -192,7 +192,7 @@ export default function Login() {
                                         width="25"
                                         height="18"
                                         rx="4"
-                                        fill="#283071"
+                                        fill="#4B354F"
                                         transform="rotate(7 416 205)"
                                     />
                                 ))}
@@ -200,15 +200,15 @@ export default function Login() {
                         </div>
                     </section>
 
-                    <section className="ui-card-padding relative mx-auto w-full max-w-[470px] rounded-[28px] border border-white/70 bg-white/90 shadow-[0_24px_70px_rgba(69,73,140,0.18)] backdrop-blur-sm">
+                    <section className="ui-card-padding relative mx-auto w-full max-w-[470px] rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] shadow-[0_12px_40px_rgba(75,53,79,0.06)]">
                         <div className="mb-8 text-center">
                             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#713D78] bg-[#FAF6EF] text-[#713D78]">
                                 <CompassLogo className="h-[60px] w-[60px]" />
                             </div>
-                            <h2 className="ui-heading tracking-tight text-[#17216b]">
+                            <h2 className="ui-heading tracking-tight text-[#211B2D]">
                                 Maths Compass
                             </h2>
-                            <p className="ui-subheading mt-2 text-[#596392]">
+                            <p className="ui-subheading mt-2 text-[#625964]">
                                 Sign in to access your dashboard
                             </p>
                         </div>
@@ -220,7 +220,7 @@ export default function Login() {
                             <div className="relative">
                                 <svg
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#6d75b5]"
+                                    className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#807383]"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -234,7 +234,7 @@ export default function Login() {
                                 </svg>
                                 <input
                                     autoComplete="email"
-                                    className="h-14 w-full rounded-xl border border-[#d9ddf2] bg-white pr-4 pl-12 text-sm text-[#1f285e] transition outline-none placeholder:text-[#8d93b5] focus:border-[#7062ed] focus:ring-4 focus:ring-[#7062ed]/10"
+                                    className="h-14 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] pr-4 pl-12 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                     id="email"
                                     onChange={(event) =>
                                         setEmail(event.target.value)
@@ -249,7 +249,7 @@ export default function Login() {
                             <div className="relative">
                                 <svg
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#6d75b5]"
+                                    className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#807383]"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -263,7 +263,7 @@ export default function Login() {
                                 </svg>
                                 <input
                                     autoComplete="current-password"
-                                    className="h-14 w-full rounded-xl border border-[#d9ddf2] bg-white pr-12 pl-12 text-sm text-[#1f285e] transition outline-none placeholder:text-[#8d93b5] focus:border-[#7062ed] focus:ring-4 focus:ring-[#7062ed]/10"
+                                    className="h-14 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] pr-12 pl-12 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                     id="password"
                                     placeholder="Password"
                                     required
@@ -279,7 +279,7 @@ export default function Login() {
                                             ? 'Hide password'
                                             : 'Show password'
                                     }
-                                    className="absolute top-1/2 right-4 -translate-y-1/2 text-[#6d75b5] transition hover:text-[#4d61e8]"
+                                    className="absolute top-1/2 right-4 -translate-y-1/2 text-[#807383] transition hover:text-[#713D78]"
                                     onClick={() =>
                                         setShowPassword((visible) => !visible)
                                     }
@@ -303,9 +303,9 @@ export default function Login() {
                                 </button>
                             </div>
 
-                            <label className="flex items-center gap-2 text-sm text-[#2d3566]">
+                            <label className="flex items-center gap-2 text-sm text-[#625964]">
                                 <input
-                                    className="h-4 w-4 rounded border-[#c8cdea] accent-[#6d50e8]"
+                                    className="h-4 w-4 rounded border-[#E3D7E4] accent-[#713D78]"
                                     type="checkbox"
                                 />
                                 Remember Me
@@ -321,7 +321,7 @@ export default function Login() {
                             )}
 
                             <button
-                                className="ui-button flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#4d61e8] to-[#8a35ed] text-white shadow-[0_12px_30px_rgba(92,74,226,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(92,74,226,0.34)] focus:ring-4 focus:ring-[#7062ed]/25 focus:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                                className="ui-button flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#713D78] text-white transition hover:bg-[#5F3265] focus:ring-4 focus:ring-[#713D78]/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                 disabled={processing}
                                 type="submit"
                             >
@@ -343,7 +343,7 @@ export default function Login() {
                             </button>
                         </form>
 
-                        <p className="mt-7 text-center text-xs text-[#6f77a1]">
+                        <p className="mt-7 text-center text-xs text-[#625964]">
                             Secure Access · Maths Compass
                         </p>
                     </section>

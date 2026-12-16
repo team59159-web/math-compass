@@ -96,7 +96,7 @@ export default function AdminTopbar({
             </div>
 
             <div className="topbar-actions flex items-center gap-4">
-                <button
+                {/* <button
                     aria-label="Notifications"
                     className="notification-button relative text-[#625964]"
                     type="button"
@@ -105,7 +105,7 @@ export default function AdminTopbar({
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
                     </Icon>
                     <span className="notification-dot absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#713D78]" />
-                </button>
+                </button> */}
                 <div className="relative" ref={userMenuRef}>
                     <button
                         aria-expanded={isUserMenuOpen}

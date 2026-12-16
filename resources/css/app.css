@@ -358,6 +358,21 @@ span.student-competition-name {
     color: #E7D7E9;
 }
 
+.admin-login-page :is(h1, h2, h3) {
+    font-family: var(--student-heading);
+    letter-spacing: -0.02em;
+}
+
+.admin-login-page input:autofill {
+    background-color: var(--student-surface);
+    color: var(--student-ink);
+}
+
+.admin-login-page input:-webkit-autofill {
+    -webkit-text-fill-color: var(--student-ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--student-surface) inset;
+}
+
 :is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) {
     font-family: var(--font-sans);
     accent-color: var(--student-accent);
