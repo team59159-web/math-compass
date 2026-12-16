@@ -391,6 +391,6 @@ span.student-competition-name {
 }
 
 :is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) .admin-mobile-header .sidebar-logo {
-    background-color: var(--student-lavender);
+    background-color: var(--student-cream);
     color: var(--student-accent);
 }

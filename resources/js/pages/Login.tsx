@@ -2,34 +2,11 @@ import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
 import { useState, type FormEvent } from 'react';
 
+import CompassLogo from '@/pages/StudentFrontend/CompassLogo';
 import {
     dashboard as adminDashboard,
     login as adminLogin,
 } from '@/routes/admin';
-
-function CompassLogo({ className = 'h-10 w-10' }: { className?: string }) {
-    return (
-        <svg
-            aria-hidden="true"
-            className={className}
-            fill="none"
-            viewBox="0 0 400 400"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <g
-                stroke="#fff"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="7"
-            >
-                <path d="M187 181 L143 294" />
-                <path d="M213 181 L257 294" />
-                <circle cx="200" cy="105" r="28" />
-                <circle cx="200" cy="151" r="15" />
-            </g>
-        </svg>
-    );
-}
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -75,8 +52,8 @@ export default function Login() {
                 <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
                     <section className="relative hidden min-h-[720px] flex-col justify-between px-5 lg:flex xl:px-10">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#1d2a78] shadow-[0_10px_30px_rgba(55,65,185,0.25)]">
-                                <CompassLogo className="h-16 w-16" />
+                            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#713D78] bg-[#FAF6EF] text-[#713D78]">
+                                <CompassLogo className="h-[60px] w-[60px]" />
                             </div>
                             <div>
                                 <h2 className="ui-heading tracking-tight text-[#17216b]">
@@ -225,8 +202,8 @@ export default function Login() {
 
                     <section className="ui-card-padding relative mx-auto w-full max-w-[470px] rounded-[28px] border border-white/70 bg-white/90 shadow-[0_24px_70px_rgba(69,73,140,0.18)] backdrop-blur-sm">
                         <div className="mb-8 text-center">
-                            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4d61e8] to-[#8a35ed] shadow-[0_12px_28px_rgba(92,74,226,0.32)]">
-                                <CompassLogo className="h-16 w-16" />
+                            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#713D78] bg-[#FAF6EF] text-[#713D78]">
+                                <CompassLogo className="h-[60px] w-[60px]" />
                             </div>
                             <h2 className="ui-heading tracking-tight text-[#17216b]">
                                 Maths Compass

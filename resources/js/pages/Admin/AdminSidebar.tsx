@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import CompassLogo from '@/pages/StudentFrontend/CompassLogo';
 import { dashboard, logout as adminLogout } from '@/routes/admin';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as competitionsIndex } from '@/routes/admin/competitions';
@@ -34,30 +35,6 @@ function SidebarIcon({
             strokeWidth="1.8"
         >
             {children}
-        </svg>
-    );
-}
-
-function CompassLogo() {
-    return (
-        <svg
-            aria-hidden="true"
-            className="h-9 w-9"
-            fill="none"
-            viewBox="0 0 400 400"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <g
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="7"
-            >
-                <path d="M187 181 L143 294" />
-                <path d="M213 181 L257 294" />
-                <circle cx="200" cy="105" r="28" />
-                <circle cx="200" cy="151" r="15" />
-            </g>
         </svg>
     );
 }
@@ -135,8 +112,8 @@ const menuItems = [
 function SidebarBrand() {
     return (
         <div className="sidebar-brand-lockup flex items-center gap-3">
-            <div className="sidebar-logo flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#E7D7E9]">
-                <CompassLogo />
+            <div className="sidebar-logo flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#713D78] bg-[#FAF6EF] text-[#713D78]">
+                <CompassLogo className="h-9 w-9" />
             </div>
             <div className="sidebar-brand">
                 <p className="sidebar-brand-name text-sm font-bold">
