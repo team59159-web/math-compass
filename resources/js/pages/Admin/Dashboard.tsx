@@ -39,12 +39,12 @@ function StatCard({
     value: number;
 }) {
     return (
-        <article className="stat-card rounded-2xl border border-[#e5e8f3] bg-white p-5 shadow-[0_8px_28px_rgba(55,63,112,0.06)]">
-            <div className="stat-card-icon mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#f1efff] text-[#7557e8]">
+        <article className="stat-card rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] p-5 shadow-[0_8px_28px_rgba(75,53,79,0.06)]">
+            <div className="stat-card-icon mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFE7F0] text-[#713D78]">
                 {icon}
             </div>
-            <p className="stat-card-label text-sm text-[#7780a2]">{label}</p>
-            <p className="stat-card-value mt-1 text-2xl font-bold text-[#222956]">
+            <p className="stat-card-label text-sm text-[#625964]">{label}</p>
+            <p className="stat-card-value mt-1 text-2xl font-bold text-[#211B2D]">
                 {value}
             </p>
         </article>
@@ -62,11 +62,11 @@ function QuickAction({
 }) {
     return (
         <button
-            className="quick-action-card flex min-h-24 items-center justify-center gap-3 rounded-2xl border border-[#e5e8f3] bg-white px-5 text-sm font-semibold text-[#39416d] shadow-[0_8px_28px_rgba(55,63,112,0.05)] transition hover:-translate-y-0.5 hover:border-[#7557e8] hover:text-[#7557e8]"
+            className="quick-action-card flex min-h-24 items-center justify-center gap-3 rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] px-5 text-sm font-semibold text-[#4B354F] shadow-[0_8px_28px_rgba(75,53,79,0.05)] transition hover:-translate-y-0.5 hover:border-[#713D78] hover:text-[#713D78]"
             onClick={onClick}
             type="button"
         >
-            <span className="quick-action-icon flex h-9 w-9 items-center justify-center rounded-full bg-[#f1efff] text-[#7557e8]">
+            <span className="quick-action-icon flex h-9 w-9 items-center justify-center rounded-full bg-[#EFE7F0] text-[#713D78]">
                 {icon}
             </span>
             {label}
@@ -106,7 +106,7 @@ export default function Dashboard() {
     );
 
     return (
-        <main className="dashboard-overview-page relative flex min-h-screen flex-col bg-[#f5f7ff] text-[#242a50] lg:flex-row">
+        <main className="dashboard-overview-page relative flex min-h-screen flex-col bg-[#FAF6EF] text-[#211B2D] lg:flex-row">
             <Head title="Dashboard" />
             <AdminSidebar activePage="dashboard" />
 
@@ -114,16 +114,16 @@ export default function Dashboard() {
                 <div className="dashboard-overview-container mx-auto max-w-6xl">
                     <header className="dashboard-overview-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <h1 className="dashboard-overview-title ui-heading text-[#1d2452]">
+                            <h1 className="dashboard-overview-title ui-heading text-[#211B2D]">
                                 Dashboard Overview
                             </h1>
-                            <p className="dashboard-overview-subtitle ui-subheading mt-1 text-[#7780a2]">
+                            <p className="dashboard-overview-subtitle ui-subheading mt-1 text-[#625964]">
                                 Welcome back, Admin! Here&apos;s your platform
                                 overview.
                             </p>
                         </div>
                         <button
-                            className="add-question-overview-button ui-button h-11 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20"
+                            className="add-question-overview-button ui-button h-11 rounded-xl bg-[#713D78] px-5 text-sm font-semibold text-white shadow-lg shadow-[#713D78]/20"
                             onClick={() => router.visit(questionsIndex.url())}
                             type="button"
                         >
@@ -201,15 +201,15 @@ export default function Dashboard() {
                     </section>
 
                     <section className="overview-chart-grid mb-6 grid gap-5 lg:grid-cols-2">
-                        <article className="questions-overview-card rounded-2xl border border-[#e5e8f3] bg-white p-6 shadow-[0_8px_28px_rgba(55,63,112,0.06)]">
-                            <h2 className="overview-card-title ui-section-heading text-[#222956]">
+                        <article className="questions-overview-card rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] p-6 shadow-[0_8px_28px_rgba(75,53,79,0.06)]">
+                            <h2 className="overview-card-title ui-section-heading text-[#211B2D]">
                                 Questions Overview
                             </h2>
                             <div className="questions-overview-content mt-5 flex flex-col items-center gap-6 sm:flex-row">
                                 <div
                                     className="question-donut flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
                                     style={{
-                                        background: `conic-gradient(#7557e8 0 ${publishedPercent}%, #f59e0b ${publishedPercent}% ${
+                                        background: `conic-gradient(#713D78 0 ${publishedPercent}%, #f59e0b ${publishedPercent}% ${
                                             publishedPercent + draftPercent
                                         }%, #3b82f6 ${
                                             publishedPercent + draftPercent
@@ -220,11 +220,11 @@ export default function Dashboard() {
                                         }%)`,
                                     }}
                                 >
-                                    <div className="question-donut-center flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white">
-                                        <span className="text-2xl font-bold text-[#222956]">
+                                    <div className="question-donut-center flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#FFFCF7]">
+                                        <span className="text-2xl font-bold text-[#211B2D]">
                                             {questionCounts.all}
                                         </span>
-                                        <span className="text-xs text-[#7780a2]">
+                                        <span className="text-xs text-[#625964]">
                                             Questions
                                         </span>
                                     </div>
@@ -234,7 +234,7 @@ export default function Dashboard() {
                                         {
                                             label: 'Published',
                                             count: questionCounts.published,
-                                            color: 'bg-[#7557e8]',
+                                            color: 'bg-[#713D78]',
                                         },
                                         {
                                             label: 'Draft',
@@ -251,13 +251,13 @@ export default function Dashboard() {
                                             className="question-legend-row flex items-center justify-between text-sm"
                                             key={item.label}
                                         >
-                                            <span className="flex items-center gap-2 text-[#59618d]">
+                                            <span className="flex items-center gap-2 text-[#625964]">
                                                 <span
                                                     className={`h-2.5 w-2.5 rounded-full ${item.color}`}
                                                 />
                                                 {item.label}
                                             </span>
-                                            <span className="font-semibold text-[#222956]">
+                                            <span className="font-semibold text-[#211B2D]">
                                                 {item.count}
                                             </span>
                                         </div>
@@ -266,13 +266,13 @@ export default function Dashboard() {
                             </div>
                         </article>
 
-                        <article className="category-overview-card rounded-2xl border border-[#e5e8f3] bg-white p-6 shadow-[0_8px_28px_rgba(55,63,112,0.06)]">
-                            <h2 className="overview-card-title ui-section-heading text-[#222956]">
+                        <article className="category-overview-card rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] p-6 shadow-[0_8px_28px_rgba(75,53,79,0.06)]">
+                            <h2 className="overview-card-title ui-section-heading text-[#211B2D]">
                                 Questions by Category
                             </h2>
                             <div className="category-bars mt-5 flex flex-col gap-4">
                                 {categoryCounts.length === 0 ? (
-                                    <p className="text-sm text-[#7780a2]">
+                                    <p className="text-sm text-[#625964]">
                                         No category data available.
                                     </p>
                                 ) : (
@@ -281,13 +281,13 @@ export default function Dashboard() {
                                             className="category-bar-row"
                                             key={category.name}
                                         >
-                                            <div className="mb-1.5 flex items-center justify-between text-xs text-[#59618d]">
+                                            <div className="mb-1.5 flex items-center justify-between text-xs text-[#625964]">
                                                 <span>{category.name}</span>
                                                 <span>{category.count}</span>
                                             </div>
-                                            <div className="h-2 overflow-hidden rounded-full bg-[#f0f1f8]">
+                                            <div className="h-2 overflow-hidden rounded-full bg-[#EFE7F0]">
                                                 <div
-                                                    className="h-full rounded-full bg-gradient-to-r from-[#7557e8] to-[#d557e8]"
+                                                    className="h-full rounded-full bg-[#713D78]"
                                                     style={{
                                                         width: `${(category.count / maxCategoryCount) * 100}%`,
                                                     }}
@@ -300,13 +300,13 @@ export default function Dashboard() {
                         </article>
                     </section>
 
-                    <section className="recent-questions-card mb-6 overflow-hidden rounded-2xl border border-[#e5e8f3] bg-white shadow-[0_8px_28px_rgba(55,63,112,0.06)]">
-                        <div className="recent-questions-header flex items-center justify-between border-b border-[#edf0f7] px-6 py-4">
-                            <h2 className="overview-card-title ui-section-heading text-[#222956]">
+                    <section className="recent-questions-card mb-6 overflow-hidden rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] shadow-[0_8px_28px_rgba(75,53,79,0.06)]">
+                        <div className="recent-questions-header flex items-center justify-between border-b border-[#E3D7E4] px-6 py-4">
+                            <h2 className="overview-card-title ui-section-heading text-[#211B2D]">
                                 Recently Added Questions
                             </h2>
                             <button
-                                className="text-sm font-medium text-[#7557e8]"
+                                className="text-sm font-medium text-[#713D78]"
                                 onClick={() =>
                                     router.visit(questionsIndex.url())
                                 }
@@ -316,13 +316,13 @@ export default function Dashboard() {
                             </button>
                         </div>
                         {recentQuestions.length === 0 ? (
-                            <p className="px-6 py-10 text-center text-sm text-[#7780a2]">
+                            <p className="px-6 py-10 text-center text-sm text-[#625964]">
                                 No questions added yet.
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="recent-questions-table w-full text-left text-sm">
-                                    <thead className="bg-[#f7f8fc] text-xs text-[#56618a]">
+                                    <thead className="bg-[#F6F0F6] text-xs text-[#625964]">
                                         <tr>
                                             <th className="px-6 py-3">
                                                 Question
@@ -335,13 +335,13 @@ export default function Dashboard() {
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#edf0f7]">
+                                    <tbody className="divide-y divide-[#E3D7E4]">
                                         {recentQuestions.map((question) => (
                                             <tr
-                                                className="text-[#59618d]"
+                                                className="text-[#625964]"
                                                 key={question.id}
                                             >
-                                                <td className="px-6 py-4 font-medium text-[#30365f]">
+                                                <td className="px-6 py-4 font-medium text-[#211B2D]">
                                                     {question.question}
                                                 </td>
                                                 <td className="px-6 py-4">
@@ -364,7 +364,7 @@ export default function Dashboard() {
                     </section>
 
                     <section className="quick-actions-section">
-                        <h2 className="overview-card-title ui-section-heading mb-4 text-[#222956]">
+                        <h2 className="overview-card-title ui-section-heading mb-4 text-[#211B2D]">
                             Quick Actions
                         </h2>
                         <div className="quick-actions-grid grid gap-4 sm:grid-cols-3">

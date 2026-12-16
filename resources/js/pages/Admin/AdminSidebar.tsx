@@ -135,7 +135,7 @@ const menuItems = [
 function SidebarBrand() {
     return (
         <div className="sidebar-brand-lockup flex items-center gap-3">
-            <div className="sidebar-logo flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#a7a5ff]">
+            <div className="sidebar-logo flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#E7D7E9]">
                 <CompassLogo />
             </div>
             <div className="sidebar-brand">
@@ -167,7 +167,7 @@ function SidebarNavigation({
                         aria-current={isActive ? 'page' : undefined}
                         className={`sidebar-nav-item ui-button flex h-11 w-full items-center gap-3 rounded-lg px-4 text-left transition ${
                             isActive
-                                ? 'bg-gradient-to-r from-[#5f55db] to-[#8a52e8] text-white shadow-lg shadow-indigo-900/20'
+                                ? 'bg-[#713D78] text-white shadow-lg shadow-[#4B354F]/20'
                                 : 'text-white/70 hover:bg-white/10 hover:text-white'
                         }`}
                         key={item.label}
@@ -252,7 +252,7 @@ export default function AdminSidebar({
 
     return (
         <>
-            <aside className="sidebar sticky top-0 hidden h-screen w-[220px] shrink-0 flex-col bg-[#171b55] text-white lg:flex">
+            <aside className="sidebar sticky top-0 hidden h-screen w-[220px] shrink-0 flex-col bg-[#4B354F] text-white lg:flex">
                 <div className="sidebar-header flex h-[86px] items-center border-b border-white/10 px-5">
                     <SidebarBrand />
                 </div>
@@ -261,7 +261,7 @@ export default function AdminSidebar({
             </aside>
 
             <div className="admin-mobile-navigation w-full lg:hidden">
-                <header className="admin-mobile-header sticky top-0 z-40 flex h-[70px] items-center justify-between border-b border-[#e7eaf5] bg-white/95 px-5 shadow-sm backdrop-blur-sm">
+                <header className="admin-mobile-header sticky top-0 z-40 flex h-[70px] items-center justify-between border-b border-[#E3D7E4] bg-[#FFFCF7]/95 px-5 shadow-sm backdrop-blur-sm">
                     <SidebarBrand />
                     <button
                         aria-controls="admin-mobile-sidebar"
@@ -271,7 +271,7 @@ export default function AdminSidebar({
                                 ? 'Close admin menu'
                                 : 'Open admin menu'
                         }
-                        className="admin-mobile-menu-button flex h-10 w-10 items-center justify-center rounded-xl border border-[#e0e3ef] text-[#59618d] transition hover:border-[#7557e8] hover:text-[#7557e8]"
+                        className="admin-mobile-menu-button flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3D7E4] text-[#625964] transition hover:border-[#713D78] hover:text-[#713D78]"
                         onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
                         type="button"
                     >
@@ -289,14 +289,14 @@ export default function AdminSidebar({
                     <div className="admin-mobile-sidebar-overlay fixed inset-0 z-50 lg:hidden">
                         <button
                             aria-label="Close admin menu"
-                            className="absolute inset-0 h-full w-full bg-[#0b103e]/55"
+                            className="absolute inset-0 h-full w-full bg-[#211B2D]/55"
                             onClick={() => setIsMobileMenuOpen(false)}
                             type="button"
                         />
                         <aside
                             aria-label="Admin navigation"
                             aria-modal="true"
-                            className="admin-mobile-sidebar relative z-10 flex h-full w-[min(280px,85vw)] flex-col bg-[#171b55] text-white shadow-2xl"
+                            className="admin-mobile-sidebar relative z-10 flex h-full w-[min(280px,85vw)] flex-col bg-[#4B354F] text-white shadow-2xl"
                             id="admin-mobile-sidebar"
                             role="dialog"
                         >

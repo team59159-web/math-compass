@@ -193,7 +193,7 @@ export default function Settings({
     };
 
     return (
-        <main className="ai-settings-page relative flex min-h-screen bg-[#f5f7ff] text-[#242a50]">
+        <main className="ai-settings-page relative flex min-h-screen bg-[#FAF6EF] text-[#211B2D]">
             <Head title="AI Settings" />
             <div className="ai-settings-layout flex min-h-screen w-full flex-col lg:flex-row">
                 <AdminSidebar activePage="settings" />
@@ -201,29 +201,29 @@ export default function Settings({
                 <div className="ai-settings-content min-w-0 flex-1 px-5 py-8 sm:px-8">
                     <div className="ai-settings-container mx-auto max-w-5xl">
                         <header className="ai-settings-header mb-8">
-                            <h1 className="ai-settings-title ui-heading text-[#1d2452]">
+                            <h1 className="ai-settings-title ui-heading text-[#211B2D]">
                                 AI Settings
                             </h1>
-                            <p className="ai-settings-description ui-subheading mt-1 text-[#7780a2]">
+                            <p className="ai-settings-description ui-subheading mt-1 text-[#625964]">
                                 Choose an AI provider and configure its API
                                 credentials and model.
                             </p>
                         </header>
 
-                        <section className="ai-settings-card rounded-2xl border border-[#e5e8f3] bg-white p-5 shadow-[0_10px_35px_rgba(55,63,112,0.07)] sm:p-8">
+                        <section className="ai-settings-card rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] p-5 shadow-[0_10px_35px_rgba(75,53,79,0.07)] sm:p-8">
                             <form
                                 className="ai-settings-form flex flex-col gap-6"
                                 onSubmit={handleSubmit}
                             >
                                 <div className="ai-settings-field ai-provider-field flex flex-col gap-2">
                                     <label
-                                        className="text-sm font-semibold text-[#30365f]"
+                                        className="text-sm font-semibold text-[#211B2D]"
                                         htmlFor="ai-provider"
                                     >
                                         AI Provider
                                     </label>
                                     <select
-                                        className="h-12 w-full rounded-xl border border-[#dce0ef] bg-white px-4 text-sm text-[#30365f] outline-none focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10"
+                                        className="h-12 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 text-sm text-[#211B2D] outline-none focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                         id="ai-provider"
                                         disabled={loadingModels}
                                         onChange={(event) =>
@@ -255,16 +255,16 @@ export default function Settings({
                                 </div>
 
                                 {selectedProvider && (
-                                    <div className="ai-provider-key-link rounded-xl bg-[#f5f3ff] p-4">
-                                        <p className="text-sm text-[#59618d]">
+                                    <div className="ai-provider-key-link rounded-xl bg-[#F6F0F6] p-4">
+                                        <p className="text-sm text-[#625964]">
                                             Create an API key for{' '}
-                                            <span className="font-semibold text-[#30365f]">
+                                            <span className="font-semibold text-[#211B2D]">
                                                 {selectedProvider.name}
                                             </span>
                                             .
                                         </p>
                                         <a
-                                            className="mt-2 inline-flex text-sm font-semibold text-[#7557e8] underline underline-offset-4 hover:text-[#5940c7]"
+                                            className="mt-2 inline-flex text-sm font-semibold text-[#713D78] underline underline-offset-4 hover:text-[#5F3265]"
                                             href={selectedProvider.key_url}
                                             rel="noopener noreferrer"
                                             target="_blank"
@@ -277,14 +277,14 @@ export default function Settings({
 
                                 <div className="ai-settings-field ai-api-key-field flex flex-col gap-2">
                                     <label
-                                        className="text-sm font-semibold text-[#30365f]"
+                                        className="text-sm font-semibold text-[#211B2D]"
                                         htmlFor="ai-api-key"
                                     >
                                         API Key
                                     </label>
                                     <input
                                         autoComplete="new-password"
-                                        className="h-12 w-full rounded-xl border border-[#dce0ef] px-4 text-sm text-[#30365f] outline-none placeholder:text-[#9aa1b9] focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10"
+                                        className="h-12 w-full rounded-xl border border-[#E3D7E4] px-4 text-sm text-[#211B2D] outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                         id="ai-api-key"
                                         disabled={loadingModels}
                                         onChange={(event) => {
@@ -304,7 +304,7 @@ export default function Settings({
                                         type="password"
                                         value={apiKey}
                                     />
-                                    <p className="text-xs leading-5 text-[#7780a2]">
+                                    <p className="text-xs leading-5 text-[#625964]">
                                         {hasApiKeyForProvider
                                             ? 'A key is saved. Enter a new key only if you want to replace it.'
                                             : 'Your key is encrypted before it is stored and is never shown again.'}
@@ -326,13 +326,13 @@ export default function Settings({
 
                                 <div className="ai-settings-field ai-model-field flex flex-col gap-2">
                                     <label
-                                        className="text-sm font-semibold text-[#30365f]"
+                                        className="text-sm font-semibold text-[#211B2D]"
                                         htmlFor="ai-model"
                                     >
                                         Available Model
                                     </label>
                                     <select
-                                        className="h-12 w-full rounded-xl border border-[#dce0ef] bg-white px-4 text-sm text-[#30365f] outline-none focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10 disabled:cursor-not-allowed disabled:bg-[#f5f6fa]"
+                                        className="h-12 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 text-sm text-[#211B2D] outline-none focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10 disabled:cursor-not-allowed disabled:bg-[#F6F0F6]"
                                         disabled={
                                             !modelsLoaded || models.length === 0
                                         }
@@ -368,7 +368,7 @@ export default function Settings({
                                         ))}
                                     </select>
                                     <button
-                                        className="ai-model-load-button h-11 w-full rounded-xl border border-[#7557e8] px-4 text-sm font-semibold text-[#7557e8] hover:bg-[#f3f1ff] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                                        className="ai-model-load-button h-11 w-full rounded-xl border border-[#713D78] px-4 text-sm font-semibold text-[#713D78] hover:bg-[#EFE7F0] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                         disabled={
                                             loadingModels ||
                                             !provider ||
@@ -382,7 +382,7 @@ export default function Settings({
                                             ? 'Loading Models...'
                                             : 'Load Available Models'}
                                     </button>
-                                    <p className="ai-model-pricing-note text-xs leading-5 text-[#7780a2]">
+                                    <p className="ai-model-pricing-note text-xs leading-5 text-[#625964]">
                                         Only image-capable models are shown.
                                         Free status and prices appear when the
                                         provider supplies them; otherwise,
@@ -415,9 +415,9 @@ export default function Settings({
                                     </p>
                                 )}
 
-                                <div className="ai-settings-actions border-t border-[#edf0f7] pt-5">
+                                <div className="ai-settings-actions border-t border-[#E3D7E4] pt-5">
                                     <button
-                                        className="ai-settings-save-button flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                                        className="ai-settings-save-button flex h-12 w-full items-center justify-center rounded-xl bg-[#713D78] px-5 text-sm font-semibold text-white shadow-lg shadow-[#713D78]/20 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                                         disabled={
                                             processing ||
                                             loadingModels ||

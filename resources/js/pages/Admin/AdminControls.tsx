@@ -47,7 +47,7 @@ function FieldLabel({
     required?: boolean;
 }) {
     return (
-        <label className="field-label block text-sm font-semibold text-[#30365f]">
+        <label className="field-label block text-sm font-semibold text-[#211B2D]">
             {children}
             {required && (
                 <span className="required-mark ml-1 text-red-500">*</span>
@@ -75,7 +75,7 @@ function Input({
 }) {
     return (
         <input
-            className="form-input h-11 w-full rounded-xl border border-[#dce0ef] bg-white px-4 text-sm text-[#2d345e] transition outline-none placeholder:text-[#9aa1b9] focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10"
+            className="form-input h-11 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
             max={max}
             min={min}
             onChange={onChange}
@@ -93,7 +93,7 @@ function Select({
 }: SelectHTMLAttributes<HTMLSelectElement>) {
     return (
         <select
-            className="form-select h-11 w-full rounded-xl border border-[#dce0ef] bg-white px-4 text-sm text-[#2d345e] transition outline-none focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10"
+            className="form-select h-11 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 text-sm text-[#211B2D] transition outline-none focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
             {...props}
         >
             {children}
@@ -347,7 +347,7 @@ export default function AdminControls() {
     };
 
     return (
-        <main className="dashboard-page relative min-h-screen bg-[#f5f7ff] text-[#242a50]">
+        <main className="dashboard-page relative min-h-screen bg-[#FAF6EF] text-[#211B2D]">
             <Head title="Questions" />
             <div className="dashboard-layout flex min-h-screen flex-col lg:flex-row">
                 <AdminSidebar activePage="questions" />
@@ -364,15 +364,15 @@ export default function AdminControls() {
                     <div className="page-content ui-page-padding relative">
                         <div className="page-header mb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                             <div className="page-title-block">
-                                <h1 className="page-title ui-heading text-[#1d2452]">
+                                <h1 className="page-title ui-heading text-[#211B2D]">
                                     Questions Management
                                 </h1>
-                                <p className="page-subtitle ui-subheading mt-1 text-[#7780a2]">
+                                <p className="page-subtitle ui-subheading mt-1 text-[#625964]">
                                     Add, edit and manage all questions
                                 </p>
                             </div>
                             <button
-                                className="add-question-button ui-button flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-5 text-white shadow-lg shadow-indigo-500/20 transition hover:-translate-y-0.5"
+                                className="add-question-button ui-button flex h-11 items-center justify-center gap-2 rounded-xl bg-[#713D78] px-5 text-white shadow-lg shadow-[#713D78]/20 transition hover:-translate-y-0.5"
                                 onClick={openAddQuestion}
                                 type="button"
                             >
@@ -388,8 +388,8 @@ export default function AdminControls() {
                                 <button
                                     className={`status-tab ui-button rounded-xl px-5 py-2.5 ${
                                         selectedStatus === tab.value
-                                            ? 'bg-gradient-to-r from-[#6255df] to-[#9053e8] text-white shadow-lg shadow-indigo-500/20'
-                                            : 'border border-[#e1e4ef] bg-white text-[#59618d] hover:border-[#7557e8]'
+                                            ? 'bg-[#713D78] text-white shadow-lg shadow-[#713D78]/20'
+                                            : 'border border-[#E3D7E4] bg-[#FFFCF7] text-[#625964] hover:border-[#713D78]'
                                     }`}
                                     key={tab.label}
                                     onClick={() =>
@@ -403,7 +403,7 @@ export default function AdminControls() {
                                 </button>
                             ))}
                             {/* <button
-                                className="filter-button ui-button ml-auto flex items-center gap-2 rounded-xl border border-[#e1e4ef] bg-white px-4 py-2.5 text-[#59618d]"
+                                className="filter-button ui-button ml-auto flex items-center gap-2 rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-2.5 text-[#625964]"
                                 type="button"
                             >
                                 Filter
@@ -413,10 +413,10 @@ export default function AdminControls() {
                             </button> */}
                         </div>
 
-                        <div className="questions-card relative overflow-hidden rounded-2xl border border-[#e5e8f3] bg-white shadow-[0_10px_35px_rgba(55,63,112,0.07)]">
+                        <div className="questions-card relative overflow-hidden rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] shadow-[0_10px_35px_rgba(75,53,79,0.07)]">
                             <div className="table-scroll overflow-x-auto">
                                 <table className="questions-table w-full min-w-[780px]">
-                                    <thead className="table-head bg-[#f7f8fc] text-left text-xs font-semibold text-[#56618a]">
+                                    <thead className="table-head bg-[#F6F0F6] text-left text-xs font-semibold text-[#625964]">
                                         <tr className="table-head-row">
                                             <th className="table-header table-number-header w-16 px-5 py-4">
                                                 #
@@ -438,11 +438,11 @@ export default function AdminControls() {
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="table-body divide-y divide-[#edf0f7]">
+                                    <tbody className="table-body divide-y divide-[#E3D7E4]">
                                         {visibleQuestions.length === 0 && (
                                             <tr>
                                                 <td
-                                                    className="question-empty-state px-5 py-10 text-center text-sm text-[#7780a2]"
+                                                    className="question-empty-state px-5 py-10 text-center text-sm text-[#625964]"
                                                     colSpan={6}
                                                 >
                                                     {emptyMessage}
@@ -451,19 +451,19 @@ export default function AdminControls() {
                                         )}
                                         {visibleQuestions.map((question) => (
                                             <tr
-                                                className="question-row text-sm hover:bg-[#fafaff]"
+                                                className="question-row text-sm hover:bg-[#F6F0F6]"
                                                 key={question.id}
                                             >
-                                                <td className="question-number px-5 py-4 text-[#7780a2]">
+                                                <td className="question-number px-5 py-4 text-[#625964]">
                                                     {question.id}
                                                 </td>
-                                                <td className="question-text px-5 py-4 font-medium text-[#30365f]">
+                                                <td className="question-text px-5 py-4 font-medium text-[#211B2D]">
                                                     {question.question}
                                                 </td>
-                                                <td className="question-category px-5 py-4 text-[#59618d]">
+                                                <td className="question-category px-5 py-4 text-[#625964]">
                                                     {question.category}
                                                 </td>
-                                                <td className="question-competition px-5 py-4 text-[#59618d]">
+                                                <td className="question-competition px-5 py-4 text-[#625964]">
                                                     {question.competition}
                                                 </td>
                                                 <td className="question-status px-5 py-4">
@@ -485,7 +485,7 @@ export default function AdminControls() {
                                                         
                                                         <button
                                                             aria-label="Edit question"
-                                                            className="edit-question-button rounded-lg border border-[#e3e6f1] p-2 text-[#65709a] hover:border-[#7557e8] hover:text-[#7557e8]"
+                                                            className="edit-question-button rounded-lg border border-[#E3D7E4] p-2 text-[#625964] hover:border-[#713D78] hover:text-[#713D78]"
                                                             onClick={() =>
                                                                 openEditQuestion(
                                                                     question,
@@ -523,7 +523,7 @@ export default function AdminControls() {
                                 </table>
                             </div>
 
-                            <div className="pagination-footer flex flex-col gap-3 border-t border-[#edf0f7] px-5 py-4 text-xs text-[#7780a2] sm:flex-row sm:items-center sm:justify-between">
+                            <div className="pagination-footer flex flex-col gap-3 border-t border-[#E3D7E4] px-5 py-4 text-xs text-[#625964] sm:flex-row sm:items-center sm:justify-between">
                                 <p className="pagination-summary">
                                     Showing {visibleQuestions.length}{' '}
                                     {visibleQuestions.length === 1
@@ -532,31 +532,31 @@ export default function AdminControls() {
                                 </p>
                                 <div className="pagination flex items-center gap-2">
                                     <button
-                                        className="pagination-button rounded-lg border border-[#e3e6f1] px-3 py-2"
+                                        className="pagination-button rounded-lg border border-[#E3D7E4] px-3 py-2"
                                         type="button"
                                     >
                                         ‹
                                     </button>
                                     <button
-                                        className="pagination-button pagination-active rounded-lg bg-[#7557e8] px-3 py-2 text-white"
+                                        className="pagination-button pagination-active rounded-lg bg-[#713D78] px-3 py-2 text-white"
                                         type="button"
                                     >
                                         1
                                     </button>
                                     <button
-                                        className="pagination-button rounded-lg border border-[#e3e6f1] px-3 py-2"
+                                        className="pagination-button rounded-lg border border-[#E3D7E4] px-3 py-2"
                                         type="button"
                                     >
                                         2
                                     </button>
                                     <button
-                                        className="pagination-button rounded-lg border border-[#e3e6f1] px-3 py-2"
+                                        className="pagination-button rounded-lg border border-[#E3D7E4] px-3 py-2"
                                         type="button"
                                     >
                                         3
                                     </button>
                                     <button
-                                        className="pagination-button rounded-lg border border-[#e3e6f1] px-3 py-2"
+                                        className="pagination-button rounded-lg border border-[#E3D7E4] px-3 py-2"
                                         type="button"
                                     >
                                         ›
@@ -571,24 +571,24 @@ export default function AdminControls() {
             {isQuestionModalOpen && (
                 <div
                     aria-modal="true"
-                    className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#151b40]/55 p-4 backdrop-blur-sm"
+                    className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#4B354F]/55 p-4 backdrop-blur-sm"
                     role="dialog"
                 >
-                    <div className="question-modal relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
-                        <div className="modal-header sticky top-0 z-10 flex items-center justify-between border-b border-[#edf0f7] bg-white px-6 py-5">
+                    <div className="question-modal relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-[#FFFCF7] shadow-2xl">
+                        <div className="modal-header sticky top-0 z-10 flex items-center justify-between border-b border-[#E3D7E4] bg-[#FFFCF7] px-6 py-5">
                             <div className="modal-heading-block">
-                                <h2 className="modal-title ui-heading text-[#1d2452]">
+                                <h2 className="modal-title ui-heading text-[#211B2D]">
                                     {editingQuestionId === null
                                         ? 'Add New Question'
                                         : 'Edit Question'}
                                 </h2>
-                                <p className="modal-subtitle ui-subheading mt-1 text-[#7780a2]">
+                                <p className="modal-subtitle ui-subheading mt-1 text-[#625964]">
                                     Enter question details below
                                 </p>
                             </div>
                             <button
                                 aria-label="Close"
-                                className="modal-close-button flex h-9 w-9 items-center justify-center rounded-full bg-[#f2f3fa] text-[#59618d] hover:bg-[#e8eaf5]"
+                                className="modal-close-button flex h-9 w-9 items-center justify-center rounded-full bg-[#F6F0F6] text-[#625964] hover:bg-[#E3D7E4]"
                                 onClick={closeQuestionModal}
                                 type="button"
                             >
@@ -604,10 +604,10 @@ export default function AdminControls() {
                         >
                             <section className="question-details-section">
                                 <div className="section-header mb-5 flex items-center gap-3">
-                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#7557e8] text-sm font-bold text-white">
+                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#713D78] text-sm font-bold text-white">
                                         01
                                     </span>
-                                    <h3 className="section-title ui-section-heading text-[#222956]">
+                                    <h3 className="section-title ui-section-heading text-[#211B2D]">
                                         Question Details
                                     </h3>
                                 </div>
@@ -743,7 +743,7 @@ export default function AdminControls() {
                                                     {editingQuestion.media.map(
                                                         (media) => (
                                                             <a
-                                                                className="flex min-w-0 items-center gap-3 rounded-xl border border-[#e3e6f1] p-3 transition hover:border-[#7557e8]"
+                                                                className="flex min-w-0 items-center gap-3 rounded-xl border border-[#E3D7E4] p-3 transition hover:border-[#713D78]"
                                                                 href={media.url}
                                                                 key={media.id}
                                                                 rel="noopener noreferrer"
@@ -755,7 +755,7 @@ export default function AdminControls() {
                                                                         alt={
                                                                             media.original_name
                                                                         }
-                                                                        className="h-16 w-16 shrink-0 rounded-lg border border-[#edf0f7] object-cover"
+                                                                        className="h-16 w-16 shrink-0 rounded-lg border border-[#E3D7E4] object-cover"
                                                                         src={
                                                                             media.url
                                                                         }
@@ -766,12 +766,12 @@ export default function AdminControls() {
                                                                     </span>
                                                                 )}
                                                                 <span className="min-w-0">
-                                                                    <span className="block truncate text-sm font-medium text-[#30365f]">
+                                                                    <span className="block truncate text-sm font-medium text-[#211B2D]">
                                                                         {
                                                                             media.original_name
                                                                         }
                                                                     </span>
-                                                                    <span className="mt-1 block text-xs text-[#7557e8]">
+                                                                    <span className="mt-1 block text-xs text-[#713D78]">
                                                                         {media.kind ===
                                                                         'image'
                                                                             ? 'View image'
@@ -783,7 +783,7 @@ export default function AdminControls() {
                                                     )}
                                                 </div>
                                             ) : (
-                                                <p className="text-sm text-[#7780a2]">
+                                                <p className="text-sm text-[#625964]">
                                                     No existing images or PDFs
                                                     attached.
                                                 </p>
@@ -794,16 +794,16 @@ export default function AdminControls() {
                                         <FieldLabel>
                                             Question Image / Diagram
                                         </FieldLabel>
-                                        <label className="image-upload-area flex min-h-28 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#d7dced] bg-[#fafaff] px-5 text-center transition hover:border-[#7557e8]">
+                                        <label className="image-upload-area flex min-h-28 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#E3D7E4] bg-[#F6F0F6] px-5 text-center transition hover:border-[#713D78]">
                                             <div className="image-upload-content">
-                                                <Icon className="upload-icon mx-auto h-7 w-7 text-[#7557e8]">
+                                                <Icon className="upload-icon mx-auto h-7 w-7 text-[#713D78]">
                                                     <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
                                                 </Icon>
-                                                <p className="upload-text mt-2 text-sm font-medium text-[#59618d]">
+                                                <p className="upload-text mt-2 text-sm font-medium text-[#625964]">
                                                     Click to upload image or
                                                     diagram
                                                 </p>
-                                                <p className="upload-format mt-1 text-xs text-[#9aa1b9]">
+                                                <p className="upload-format mt-1 text-xs text-[#807383]">
                                                     PNG, JPG or SVG
                                                 </p>
                                             </div>
@@ -831,7 +831,7 @@ export default function AdminControls() {
                                         <FieldLabel>Related PDF</FieldLabel>
                                         <input
                                             accept="application/pdf"
-                                            className="pdf-upload-input block w-full rounded-xl border border-[#dce0ef] bg-white px-4 py-2 text-sm text-[#59618d] file:mr-4 file:rounded-lg file:border-0 file:bg-[#eeeafd] file:px-4 file:py-2 file:text-sm file:font-medium file:text-[#7557e8]"
+                                            className="pdf-upload-input block w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-2 text-sm text-[#625964] file:mr-4 file:rounded-lg file:border-0 file:bg-[#EFE7F0] file:px-4 file:py-2 file:text-sm file:font-medium file:text-[#713D78]"
                                             multiple
                                             onChange={(event) =>
                                                 setQuestionForm((current) => ({
@@ -850,10 +850,10 @@ export default function AdminControls() {
 
                             <section className="answer-options-section">
                                 <div className="section-header mb-5 flex items-center gap-3">
-                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#7557e8] text-sm font-bold text-white">
+                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#713D78] text-sm font-bold text-white">
                                         02
                                     </span>
-                                    <h3 className="section-title ui-section-heading text-[#222956]">
+                                    <h3 className="section-title ui-section-heading text-[#211B2D]">
                                         Answer Options
                                     </h3>
                                 </div>
@@ -913,15 +913,15 @@ export default function AdminControls() {
 
                             <section className="solution-section">
                                 <div className="section-header mb-5 flex items-center gap-3">
-                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#7557e8] text-sm font-bold text-white">
+                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#713D78] text-sm font-bold text-white">
                                         03
                                     </span>
-                                    <h3 className="section-title ui-section-heading text-[#222956]">
+                                    <h3 className="section-title ui-section-heading text-[#211B2D]">
                                         Detailed Solution
                                     </h3>
                                 </div>
                                 <textarea
-                                    className="solution-textarea min-h-32 w-full resize-y rounded-xl border border-[#dce0ef] bg-white px-4 py-3 text-sm text-[#2d345e] transition outline-none placeholder:text-[#9aa1b9] focus:border-[#7557e8] focus:ring-4 focus:ring-[#7557e8]/10"
+                                    className="solution-textarea min-h-32 w-full resize-y rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-3 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                     onChange={(event) =>
                                         setQuestionForm((current) => ({
                                             ...current,
@@ -935,10 +935,10 @@ export default function AdminControls() {
 
                             <section className="publishing-section">
                                 <div className="section-header mb-5 flex items-center gap-3">
-                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#7557e8] text-sm font-bold text-white">
+                                    <span className="section-number flex h-8 w-8 items-center justify-center rounded-lg bg-[#713D78] text-sm font-bold text-white">
                                         04
                                     </span>
-                                    <h3 className="section-title ui-section-heading text-[#222956]">
+                                    <h3 className="section-title ui-section-heading text-[#211B2D]">
                                         Publishing Status
                                     </h3>
                                 </div>
@@ -958,11 +958,11 @@ export default function AdminControls() {
                                         },
                                     ].map((status) => (
                                         <label
-                                            className="publishing-status-option flex cursor-pointer items-center gap-3 rounded-xl border border-[#dce0ef] px-4 py-3 text-sm font-medium text-[#424b78] hover:border-[#7557e8]"
+                                            className="publishing-status-option flex cursor-pointer items-center gap-3 rounded-xl border border-[#E3D7E4] px-4 py-3 text-sm font-medium text-[#4B354F] hover:border-[#713D78]"
                                             key={status.value}
                                         >
                                             <input
-                                                className="publishing-status-radio h-4 w-4 accent-[#7557e8]"
+                                                className="publishing-status-radio h-4 w-4 accent-[#713D78]"
                                                 checked={
                                                     questionForm.status ===
                                                     status.value
@@ -994,16 +994,16 @@ export default function AdminControls() {
                                 </p>
                             )}
 
-                            <div className="modal-actions flex flex-col-reverse gap-3 border-t border-[#edf0f7] pt-6 sm:flex-row sm:justify-end">
+                            <div className="modal-actions flex flex-col-reverse gap-3 border-t border-[#E3D7E4] pt-6 sm:flex-row sm:justify-end">
                                 <button
-                                    className="cancel-button ui-button h-11 rounded-xl border border-[#dce0ef] px-6 text-[#59618d] hover:bg-[#f7f8fc]"
+                                    className="cancel-button ui-button h-11 rounded-xl border border-[#E3D7E4] px-6 text-[#625964] hover:bg-[#F6F0F6]"
                                     onClick={closeQuestionModal}
                                     type="button"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                    className="save-button ui-button h-11 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-7 text-white shadow-lg shadow-indigo-500/20"
+                                    className="save-button ui-button h-11 rounded-xl bg-[#713D78] px-7 text-white shadow-lg shadow-[#713D78]/20"
                                     disabled={processing}
                                     type="submit"
                                 >

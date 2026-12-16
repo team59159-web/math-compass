@@ -357,3 +357,40 @@ span.student-competition-name {
 .student-footer a:hover {
     color: #E7D7E9;
 }
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) {
+    font-family: var(--font-sans);
+    accent-color: var(--student-accent);
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) :is(h1, h2, h3) {
+    color: var(--student-ink);
+    font-family: var(--student-heading);
+    letter-spacing: -0.02em;
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) :is(button, a)[class~='bg-[#713D78]']:not(:disabled):hover {
+    background-color: #5F3265;
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) :is(button, a):focus-visible {
+    outline: 2px solid var(--student-accent);
+    outline-offset: 3px;
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) .sidebar-brand-name {
+    font-family: var(--student-heading);
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) .admin-mobile-header .sidebar-brand-name {
+    color: var(--student-ink);
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) .admin-mobile-header .sidebar-brand-subtitle {
+    color: var(--student-muted);
+}
+
+:is(.dashboard-overview-page, .dashboard-page, .competition-page, .category-page, .ai-settings-page) .admin-mobile-header .sidebar-logo {
+    background-color: var(--student-lavender);
+    color: var(--student-accent);
+}
