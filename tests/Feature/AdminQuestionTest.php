@@ -1,0 +1,413 @@
+<?php
+
+use App\Models\Admin;
+use App\Models\Category;
+use App\Models\Competition;
+use App\Models\Question;
+use App\Models\QuestionAnswer;
+use App\Models\QuestionMedia;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+test('an admin can create a question with answers and related media', function () {
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+
+    $response = $this->actingAs($admin, 'admin')
+        ->post(route('admin.questions.store'), [
+            'competition_id' => $competition->id,
+            'category_id' => $category->id,
+            'question' => 'What is 2 + 2?',
+            'options' => [
+                'A' => '2',
+                'B' => '3',
+                'C' => '4',
+                'D' => '5',
+            ],
+            'correct_answer' => '4',
+            'solution' => 'Two plus two equals four.',
+            'year' => 2026,
+            'difficulty' => 'medium',
+            'status' => 'published',
+            'images' => [
+                UploadedFile::fake()->createWithContent(
+                    'diagram.png',
+                    base64_decode(
+                        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+                        true,
+                    ) ?: '',
+                ),
+            ],
+            'pdfs' => [
+                UploadedFile::fake()->create(
+                    'worksheet.pdf',
+                    100,
+                    'application/pdf',
+                ),
+            ],
+        ]);
+
+    $response
+        ->assertCreated()
+        ->assertJsonPath('question.question', 'What is 2 + 2?')
+        ->assertJsonPath('question.correct_answer', '4')
+        ->assertJsonPath('question.year', 2026)
+        ->assertJsonPath('question.difficulty', 'medium')
+        ->assertJsonPath('question.status', 'published')
+        ->assertJsonCount(4, 'question.answers')
+        ->assertJsonCount(2, 'question.media');
+
+    $question = Question::where('question_text', 'What is 2 + 2?')
+        ->firstOrFail();
+
+    $this->assertDatabaseHas('questions', [
+        'id' => $question->id,
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'correct_answer' => '4',
+        'year' => 2026,
+        'difficulty' => 'medium',
+        'status' => 'published',
+    ]);
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $question->id,
+        'label' => 'C',
+        'answer_text' => '4',
+        'is_correct' => true,
+    ]);
+    $this->assertDatabaseCount('question_answers', 4);
+    $this->assertDatabaseCount('question_media', 2);
+
+    $image = $question->media()->where('kind', 'image')->firstOrFail();
+    $pdf = $question->media()->where('kind', 'pdf')->firstOrFail();
+
+    Storage::disk('public')->assertExists($image->file_path);
+    Storage::disk('public')->assertExists($pdf->file_path);
+});
+
+test('the question edit page provides links to existing images and PDFs', function () {
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $question = Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'What is 2 + 2?',
+        'correct_answer' => '4',
+        'status' => 'draft',
+    ]);
+    $imagePath = "questions/{$question->id}/diagram.png";
+    $pdfPath = "questions/{$question->id}/worksheet.pdf";
+
+    Storage::disk('public')->put($imagePath, 'image');
+    Storage::disk('public')->put($pdfPath, 'pdf');
+
+    QuestionMedia::create([
+        'question_id' => $question->id,
+        'kind' => 'image',
+        'file_path' => $imagePath,
+        'original_name' => 'diagram.png',
+        'mime_type' => 'image/png',
+        'file_size' => 5,
+    ]);
+    QuestionMedia::create([
+        'question_id' => $question->id,
+        'kind' => 'pdf',
+        'file_path' => $pdfPath,
+        'original_name' => 'worksheet.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 3,
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.questions.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/AdminControls')
+            ->where('questions.0.media.0.original_name', 'diagram.png')
+            ->where(
+                'questions.0.media.0.url',
+                Storage::disk('public')->url($imagePath),
+            )
+            ->where('questions.0.media.1.original_name', 'worksheet.pdf')
+            ->where(
+                'questions.0.media.1.url',
+                Storage::disk('public')->url($pdfPath),
+            ));
+});
+
+test('question creation rejects a correct answer outside the options', function () {
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.questions.store'), [
+            'competition_id' => $competition->id,
+            'category_id' => $category->id,
+            'question' => 'What is 2 + 2?',
+            'options' => [
+                'A' => '2',
+                'B' => '3',
+                'C' => '4',
+                'D' => '5',
+            ],
+            'correct_answer' => '6',
+            'year' => 2026,
+            'difficulty' => 'easy',
+            'status' => 'draft',
+        ])
+        ->assertSessionHasErrors('correct_answer');
+
+    $this->assertDatabaseCount('questions', 0);
+});
+
+test('question creation rejects a non-PDF upload and stores no files', function () {
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.questions.store'), [
+            'competition_id' => $competition->id,
+            'category_id' => $category->id,
+            'question' => 'What is 2 + 2?',
+            'options' => [
+                'A' => '2',
+                'B' => '3',
+                'C' => '4',
+                'D' => '5',
+            ],
+            'correct_answer' => '4',
+            'year' => 2026,
+            'difficulty' => 'medium',
+            'status' => 'draft',
+            'pdfs' => [
+                UploadedFile::fake()->create(
+                    'worksheet.pdf',
+                    100,
+                    'text/plain',
+                ),
+            ],
+        ])
+        ->assertSessionHasErrors('pdfs.0');
+
+    $this->assertDatabaseCount('questions', 0);
+    expect(Storage::disk('public')->allFiles())->toBe([]);
+});
+
+test('an unauthenticated user cannot create a question', function () {
+    $this->post(route('admin.questions.store'), [
+        'question' => 'What is 2 + 2?',
+    ])
+        ->assertRedirect(route('login'));
+
+    $this->assertDatabaseCount('questions', 0);
+});
+
+test('an admin can update a question and replace its answers', function () {
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $question = Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'What is 2 + 2?',
+        'correct_answer' => '4',
+        'solution' => 'Old solution',
+        'status' => 'draft',
+    ]);
+
+    foreach (['A' => '2', 'B' => '3', 'C' => '4', 'D' => '5'] as $label => $answer) {
+        QuestionAnswer::create([
+            'question_id' => $question->id,
+            'label' => $label,
+            'answer_text' => $answer,
+            'is_correct' => $answer === '4',
+        ]);
+    }
+
+    $response = $this->actingAs($admin, 'admin')
+        ->putJson(route('admin.questions.update', $question), [
+            'competition_id' => $competition->id,
+            'category_id' => $category->id,
+            'question' => 'What is 3 + 3?',
+            'options' => [
+                'A' => '5',
+                'B' => '6',
+                'C' => '7',
+                'D' => '8',
+            ],
+            'correct_answer' => '6',
+            'solution' => 'Three plus three equals six.',
+            'year' => 2025,
+            'difficulty' => 'hard',
+            'status' => 'published',
+            'pdfs' => [
+                UploadedFile::fake()->create(
+                    'updated.pdf',
+                    100,
+                    'application/pdf',
+                ),
+            ],
+        ]);
+
+    $response
+        ->assertOk()
+        ->assertJsonPath('question.question', 'What is 3 + 3?')
+        ->assertJsonPath('question.correct_answer', '6')
+        ->assertJsonPath('question.year', 2025)
+        ->assertJsonPath('question.difficulty', 'hard')
+        ->assertJsonPath('question.status', 'published')
+        ->assertJsonCount(4, 'question.answers')
+        ->assertJsonCount(1, 'question.media');
+
+    $this->assertDatabaseHas('questions', [
+        'id' => $question->id,
+        'question_text' => 'What is 3 + 3?',
+        'correct_answer' => '6',
+        'solution' => 'Three plus three equals six.',
+        'year' => 2025,
+        'difficulty' => 'hard',
+        'status' => 'published',
+    ]);
+    $this->assertDatabaseCount('question_answers', 4);
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $question->id,
+        'label' => 'B',
+        'answer_text' => '6',
+        'is_correct' => true,
+    ]);
+    $this->assertDatabaseMissing('question_answers', [
+        'question_id' => $question->id,
+        'answer_text' => '4',
+    ]);
+
+    $media = QuestionMedia::where('question_id', $question->id)->firstOrFail();
+    Storage::disk('public')->assertExists($media->file_path);
+});
+
+test('an admin can delete a question and its related data', function () {
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $question = Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'What is 2 + 2?',
+        'correct_answer' => '4',
+        'status' => 'draft',
+    ]);
+    QuestionAnswer::create([
+        'question_id' => $question->id,
+        'label' => 'A',
+        'answer_text' => '4',
+        'is_correct' => true,
+    ]);
+    $media = QuestionMedia::create([
+        'question_id' => $question->id,
+        'kind' => 'pdf',
+        'file_path' => 'questions/1/worksheet.pdf',
+        'original_name' => 'worksheet.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 100,
+    ]);
+    Storage::disk('public')->put($media->file_path, 'pdf');
+
+    $this->actingAs($admin, 'admin')
+        ->deleteJson(route('admin.questions.destroy', $question))
+        ->assertOk()
+        ->assertJsonPath('message', 'Question deleted successfully.');
+
+    $this->assertDatabaseMissing('questions', ['id' => $question->id]);
+    $this->assertDatabaseMissing('question_answers', [
+        'question_id' => $question->id,
+    ]);
+    $this->assertDatabaseMissing('question_media', [
+        'question_id' => $question->id,
+    ]);
+    Storage::disk('public')->assertMissing($media->file_path);
+});

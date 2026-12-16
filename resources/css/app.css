@@ -1,0 +1,359 @@
+@import 'tailwindcss';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --ui-heading-size: 1.875rem;
+    --ui-section-heading-size: 1.125rem;
+    --ui-subheading-size: 1rem;
+    --ui-button-size: 0.875rem;
+    --ui-page-padding: 2rem;
+    --ui-card-padding: 2rem;
+    --ui-section-gap: 1.5rem;
+    --ui-content-gap: 1.25rem;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+    }
+
+    a,
+    button,
+    input[type='checkbox'],
+    input[type='radio'],
+    select,
+    summary,
+    [role='button'] {
+        cursor: pointer;
+        position: relative;
+    }
+}
+
+button.ai-model-load-button {
+    width: 21%;
+    margin-top: 20px;
+}
+@layer components {
+    .ui-heading {
+        font-size: var(--ui-heading-size);
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .ui-section-heading {
+        font-size: var(--ui-section-heading-size);
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .ui-subheading {
+        font-size: var(--ui-subheading-size);
+        line-height: 1.5;
+    }
+
+    .ui-button {
+        font-size: var(--ui-button-size);
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .ui-page-padding {
+        padding: 1.25rem;
+    }
+
+    .ui-card-padding {
+        padding: 1.5rem;
+    }
+
+    .ui-section-gap {
+        gap: var(--ui-section-gap);
+    }
+
+    .ui-content-gap {
+        gap: var(--ui-content-gap);
+    }
+
+    .ui-content-stack > :not([hidden]) ~ :not([hidden]) {
+        margin-top: var(--ui-content-gap);
+    }
+
+    .ui-section-stack > :not([hidden]) ~ :not([hidden]) {
+        margin-top: var(--ui-section-gap);
+    }
+
+    @media (min-width: 640px) {
+        .ui-page-padding {
+            padding: var(--ui-page-padding);
+        }
+
+        .ui-card-padding {
+            padding: var(--ui-card-padding);
+        }
+    }
+}
+
+p.student-category-question-count {
+    font-size: 14px;
+    margin: 10px 0;
+}
+span.student-competition-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+@media screen and (max-width: 767px) {
+    button.ai-model-load-button {
+        width: 62%;
+        margin-top: 20px;
+    }
+    input.competition-name-input {
+    padding: 11px;
+}
+}
+
+:root {
+    --student-cream: #FAF6EF;
+    --student-surface: #FFFCF7;
+    --student-accent: #713D78;
+    --student-plum: #4B354F;
+    --student-ink: #211B2D;
+    --student-muted: #625964;
+    --student-border: #E3D7E4;
+    --student-lavender: #EFE7F0;
+    --student-lavender-soft: #F6F0F6;
+    --student-heading: Georgia, 'Times New Roman', serif;
+}
+
+.student-home-page,
+.student-competitions-page,
+.practice-session-page {
+    background-color: var(--student-cream) !important;
+    color: var(--student-ink);
+}
+
+.student-home-page :is(h1, h2, h3),
+.student-competitions-page :is(h1, h2, h3),
+.practice-session-page :is(h1, h2, h3) {
+    color: var(--student-ink) !important;
+    font-family: var(--student-heading);
+    letter-spacing: -0.02em;
+}
+
+.student-home-page [class~='bg-white'],
+.student-competitions-page [class~='bg-white'],
+.practice-session-page [class~='bg-white'] {
+    background-color: var(--student-surface) !important;
+}
+
+.student-home-page [class~='bg-[#f5f7ff]'],
+.student-competitions-page [class~='bg-[#f5f7ff]'],
+.practice-session-page [class~='bg-[#f5f7ff]'] {
+    background-color: var(--student-cream) !important;
+}
+
+.student-home-page [class*='bg-gradient'],
+.student-competitions-page [class*='bg-gradient'],
+.practice-session-page [class*='bg-gradient'] {
+    background-color: var(--student-accent) !important;
+    background-image: none !important;
+}
+
+.student-home-page [class*='shadow'],
+.student-competitions-page [class*='shadow'],
+.practice-session-page [class*='shadow'] {
+    box-shadow: none !important;
+}
+
+.student-home-page [class*='rounded-3xl'],
+.student-competitions-page [class*='rounded-3xl'],
+.practice-session-page [class*='rounded-3xl'],
+.student-home-page [class*='rounded-2xl'],
+.student-competitions-page [class*='rounded-2xl'],
+.practice-session-page [class*='rounded-2xl'] {
+    border-radius: 0.75rem !important;
+}
+
+.student-home-page [class*='rounded-xl'],
+.student-competitions-page [class*='rounded-xl'],
+.practice-session-page [class*='rounded-xl'] {
+    border-radius: 0.5rem !important;
+}
+
+.student-home-page [class*='text-[#171d4a]'],
+.student-home-page [class*='text-[#222956]'],
+.student-home-page [class*='text-[#30365f]'],
+.student-competitions-page [class*='text-[#171d4a]'],
+.student-competitions-page [class*='text-[#222956]'],
+.student-competitions-page [class*='text-[#30365f]'],
+.practice-session-page [class*='text-[#171d4a]'],
+.practice-session-page [class*='text-[#222956]'],
+.practice-session-page [class*='text-[#30365f]'] {
+    color: var(--student-ink) !important;
+}
+.practice-question-pdf-button,
+.practice-question-image-button,
+.practice-ai-analyse {
+    border-color: #713d78;
+}
+.student-home-page [class*='text-[#59618d]'],
+.student-home-page [class*='text-[#7780a2]'],
+.student-competitions-page [class*='text-[#59618d]'],
+.student-competitions-page [class*='text-[#7780a2]'],
+.practice-session-page [class*='text-[#59618d]'],
+.practice-session-page [class*='text-[#7780a2]'] {
+    color: var(--student-muted) !important;
+}
+.student-competitions-ai-note-copy p:first-child {
+    font-size: 16px;
+}
+
+.student-competitions-ai-note-copy p:last-child {
+    font-size: 14px;
+}
+
+.student-home-page [class*='text-[#7557e8]'],
+.student-home-page [class*='text-[#6255df]'],
+.student-home-page [class*='text-[#9053e8]'],
+.student-competitions-page [class*='text-[#7557e8]'],
+.student-competitions-page [class*='text-[#6255df]'],
+.student-competitions-page [class*='text-[#9053e8]'],
+.practice-session-page [class*='text-[#7557e8]'],
+.practice-session-page [class*='text-[#6255df]'],
+.practice-session-page [class*='text-[#9053e8]'] {
+    color: var(--student-accent) !important;
+}
+
+.student-home-page [class*='border-[#dce0ef]'],
+.student-home-page [class*='border-[#e1e4ef]'],
+.student-home-page [class*='border-[#e5e8f3]'],
+.student-competitions-page [class*='border-[#dce0ef]'],
+.student-competitions-page [class*='border-[#e1e4ef]'],
+.student-competitions-page [class*='border-[#e5e8f3]'],
+.practice-session-page [class*='border-[#dce0ef]'],
+.practice-session-page [class*='border-[#e1e4ef]'],
+.practice-session-page [class*='border-[#e5e8f3]'] {
+    border-color: var(--student-border) !important;
+}
+
+.student-home-page [class*='bg-[#e6e9ff]'],
+.student-home-page [class*='bg-[#e8eaff]'],
+.student-home-page [class*='bg-[#e9ebff]'],
+.student-home-page [class*='bg-[#f3f1ff]'],
+.student-competitions-page [class*='bg-[#e6e9ff]'],
+.student-competitions-page [class*='bg-[#e8eaff]'],
+.student-competitions-page [class*='bg-[#e9ebff]'],
+.student-competitions-page [class*='bg-[#f3f1ff]'],
+.practice-session-page [class*='bg-[#e6e9ff]'],
+.practice-session-page [class*='bg-[#e8eaff]'],
+.practice-session-page [class*='bg-[#e9ebff]'],
+.practice-session-page [class*='bg-[#eef0ff]'],
+.practice-session-page [class*='bg-[#f1efff]'],
+.practice-session-page [class*='bg-[#f3f1ff]'] {
+    background-color: var(--student-lavender) !important;
+}
+
+.student-home-page .student-home-process-card,
+.student-home-page .student-home-laptop > div:first-child,
+.student-competitions-page .student-competitions-sidebar,
+.student-competitions-page .student-selected-competition,
+.student-competitions-page .student-category-card,
+.practice-session-page .practice-results-card,
+.practice-session-page .practice-filter-sidebar,
+.practice-session-page .practice-empty-state,
+.practice-session-page .practice-question-card,
+.practice-session-page .practice-working-card,
+.practice-session-page .practice-image-modal {
+    border-color: var(--student-border);
+    background-color: var(--student-surface);
+    box-shadow: none;
+}
+
+.student-home-page .student-home-primary-action,
+.student-competitions-page .student-category-practice-link,
+.practice-session-page .practice-next-button,
+.practice-session-page .practice-finish-button,
+.practice-session-page .practice-load-questions-button,
+.practice-session-page .practice-check-answer,
+.practice-session-page .practice-again-button,
+.practice-session-page .practice-detailed-solution-button:not([class*='border']) {
+    background-color: var(--student-accent);
+    background-image: none;
+    border-radius: 0.5rem;
+    box-shadow: none;
+}
+
+.student-home-page .student-home-primary-action:hover,
+.student-competitions-page .student-category-practice-link:hover,
+.practice-session-page .practice-next-button:hover,
+.practice-session-page .practice-finish-button:hover,
+.practice-session-page .practice-load-questions-button:hover,
+.practice-session-page .practice-check-answer:hover,
+.practice-session-page .practice-again-button:hover,
+.practice-session-page .practice-detailed-solution-button:not([class*='border']):hover {
+    background-color: #5F3265;
+    transform: none;
+}
+
+.student-home-page .student-home-hero-visual [class*='bg-gradient'] {
+    background-color: var(--student-lavender) !important;
+}
+
+.student-home-page .student-home-laptop > div:first-child {
+    border-color: var(--student-accent);
+}
+
+.student-competitions-page .student-competitions-hero {
+    background-color: var(--student-lavender);
+    color: var(--student-ink);
+}
+
+.student-competitions-page .student-competitions-hero-copy :is(p, h1) {
+    color: var(--student-ink) !important;
+}
+
+@media (max-width: 559px) {
+    .student-competitions-page .student-competitions-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .student-competitions-page .student-competitions-sidebar-column,
+    .student-competitions-page .student-competitions-sidebar,
+    .student-competitions-page .student-competitions-ai-note,
+    .student-competitions-page .student-selected-competition {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+.student-navbar {
+    background-color: var(--student-cream) !important;
+    box-shadow: none !important;
+}
+
+.student-footer {
+    background-color: var(--student-plum) !important;
+}
+
+.student-footer .student-brand-logo {
+    background-color: var(--student-cream);
+    border-color: var(--student-accent);
+    color: var(--student-accent);
+}
+
+.student-footer :is(h1, h2, h3) {
+    color: #FFFCF7 !important;
+}
+
+.student-footer :is(p, a, span) {
+    color: #FFFCF7;
+}
+
+.student-footer a:hover {
+    color: #E7D7E9;
+}

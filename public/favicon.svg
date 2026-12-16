@@ -1,0 +1,9 @@
+<svg aria-hidden="true" width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" rx="88" fill="#171B55"/>
+  <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M187 181 L143 294"/>
+    <path d="M213 181 L257 294"/>
+    <circle cx="200" cy="105" r="28"/>
+    <circle cx="200" cy="151" r="15"/>
+  </g>
+</svg>

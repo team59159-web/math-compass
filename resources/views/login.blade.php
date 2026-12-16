@@ -1,0 +1,1 @@
+<h2>This is a simple login page</h2>
