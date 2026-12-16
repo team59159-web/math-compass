@@ -171,6 +171,7 @@ export default function PracticeSession() {
     const [difficulty, setDifficulty] = useState<Difficulty>('medium');
     const [yearFrom, setYearFrom] = useState(practiceYearRange.min.toString());
     const [yearTo, setYearTo] = useState(practiceYearRange.max.toString());
+    const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedOptions, setSelectedOptions] = useState<
         Record<number, string>
@@ -227,10 +228,9 @@ export default function PracticeSession() {
             : '';
     const isAnswerChecked =
         currentQuestion && answerResults[currentQuestion.id] !== undefined;
-    const isCorrect =
-        currentQuestion
-            ? (answerResults[currentQuestion.id]?.isCorrect ?? false)
-            : false;
+    const isCorrect = currentQuestion
+        ? (answerResults[currentQuestion.id]?.isCorrect ?? false)
+        : false;
     const pdfMedia =
         currentQuestion?.media.filter((media) => media.kind === 'pdf') ?? [];
     const imageMedia =
@@ -240,6 +240,10 @@ export default function PracticeSession() {
             ?.name ?? '';
 
     const loadFilteredQuestions = () => {
+        if (isLoadingQuestions) {
+            return;
+        }
+
         cancelActiveAiAnalysis();
         router.reload({
             data: {
@@ -250,6 +254,8 @@ export default function PracticeSession() {
                 year_to: yearTo,
             },
             only: ['practiceQuestions'],
+            onStart: () => setIsLoadingQuestions(true),
+            onFinish: () => setIsLoadingQuestions(false),
             onSuccess: () => {
                 setCurrentQuestionIndex(0);
                 setSelectedOptions({});
@@ -447,17 +453,13 @@ export default function PracticeSession() {
         setImageLoadError(false);
     };
 
-    const submitCurrentAnswer = async (
-        action: 'check' | 'next' | 'finish',
-    ) => {
+    const submitCurrentAnswer = async (action: 'check' | 'next' | 'finish') => {
         if (!currentQuestion || isSubmittingAnswer) {
             return;
         }
 
         if (!selectedOption) {
-            setAnswerError(
-                'Please select an answer option before continuing.',
-            );
+            setAnswerError('Please select an answer option before continuing.');
 
             return;
         }
@@ -650,7 +652,8 @@ export default function PracticeSession() {
                                                 Question{' '}
                                                 {questionCount === 0
                                                     ? 0
-                                                    : currentQuestionIndex + 1}{' '}
+                                                    : currentQuestionIndex +
+                                                      1}{' '}
                                                 of {questionCount}
                                             </span>
                                             <span className="practice-progress-percent">
@@ -671,12 +674,13 @@ export default function PracticeSession() {
                                             <button
                                                 className="practice-previous-button h-10 rounded-xl border border-[#dce0ef] px-4 text-sm font-semibold text-[#59618d] disabled:cursor-not-allowed disabled:opacity-40"
                                                 disabled={
-                                                    currentQuestionIndex === 0 ||
-                                                    isSubmittingAnswer
+                                                    currentQuestionIndex ===
+                                                        0 || isSubmittingAnswer
                                                 }
                                                 onClick={() =>
                                                     goToQuestion(
-                                                        currentQuestionIndex - 1,
+                                                        currentQuestionIndex -
+                                                            1,
                                                     )
                                                 }
                                                 type="button"
@@ -858,11 +862,26 @@ export default function PracticeSession() {
                                             </div>
                                         </div>
                                         <button
-                                            className="practice-load-questions-button mt-2 h-11 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] text-sm font-semibold text-white"
+                                            aria-busy={isLoadingQuestions}
+                                            className="practice-load-questions-button mt-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70"
+                                            disabled={isLoadingQuestions}
                                             onClick={loadFilteredQuestions}
                                             type="button"
                                         >
-                                            Load Questions
+                                            {isLoadingQuestions && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="practice-load-questions-spinner h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                                                />
+                                            )}
+                                            <span
+                                                aria-live="polite"
+                                                role="status"
+                                            >
+                                                {isLoadingQuestions
+                                                    ? 'Loading Questions...'
+                                                    : 'Load Questions'}
+                                            </span>
                                         </button>
                                     </div>
                                 </aside>
@@ -940,7 +959,8 @@ export default function PracticeSession() {
                                                                                     ...current,
                                                                                 };
                                                                             delete updated[
-                                                                                currentQuestion.id
+                                                                                currentQuestion
+                                                                                    .id
                                                                             ];
 
                                                                             return updated;
@@ -1074,7 +1094,6 @@ export default function PracticeSession() {
                                                         rough calculations.
                                                     </p>
                                                 </div>
-                                                
                                             </div>
 
                                             <div className="practice-canvas-tools mt-5 flex flex-wrap gap-2 rounded-xl border border-[#e7e9f2] bg-[#fafbff] p-2">
@@ -1258,7 +1277,6 @@ export default function PracticeSession() {
                                     </>
                                 )}
                             </div>
-
                         </div>
                     </main>
                 )}
