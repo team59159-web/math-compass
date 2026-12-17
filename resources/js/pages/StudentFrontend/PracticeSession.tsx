@@ -185,7 +185,6 @@ export default function PracticeSession() {
         Record<number, PracticeAnswerResult>
     >({});
     const [answerError, setAnswerError] = useState('');
-    const [score, setScore] = useState(0);
     const [showResults, setShowResults] = useState(false);
     const [tool, setTool] = useState<Tool>('pen');
     const [analysis, setAnalysis] = useState('');
@@ -227,6 +226,13 @@ export default function PracticeSession() {
 
     const currentQuestion = practiceQuestions[currentQuestionIndex];
     const questionCount = practiceQuestions.length;
+    const score = practiceQuestions.filter(
+        (question) => answerResults[question.id]?.isCorrect === true,
+    ).length;
+    const incorrectCount = practiceQuestions.filter(
+        (question) => answerResults[question.id]?.isCorrect === false,
+    ).length;
+    const skippedCount = questionCount - score - incorrectCount;
     const progressPercent =
         questionCount === 0
             ? 0
@@ -269,7 +275,6 @@ export default function PracticeSession() {
                 setCurrentQuestionIndex(0);
                 setSelectedOptions({});
                 setAnswerResults({});
-                setScore(0);
                 setAnswerError('');
                 setShowResults(false);
                 setAnalysis('');
@@ -561,6 +566,22 @@ export default function PracticeSession() {
         setImageLoadError(false);
     };
 
+    const skipCurrentQuestion = () => {
+        if (!currentQuestion || isAnswerChecked || isSubmittingAnswer) {
+            return;
+        }
+
+        if (currentQuestionIndex === questionCount - 1) {
+            cancelActiveAiAnalysis();
+            setAnswerError('');
+            setShowResults(true);
+
+            return;
+        }
+
+        goToQuestion(currentQuestionIndex + 1);
+    };
+
     const submitCurrentAnswer = async (action: 'check' | 'next' | 'finish') => {
         if (!currentQuestion || isSubmittingAnswer) {
             return;
@@ -588,7 +609,6 @@ export default function PracticeSession() {
                             correctOption: response.correct_option,
                         },
                     }));
-                    setScore(response.score);
 
                     if (action === 'finish') {
                         setShowResults(true);
@@ -646,7 +666,6 @@ export default function PracticeSession() {
                 setCurrentQuestionIndex(0);
                 setSelectedOptions({});
                 setAnswerResults({});
-                setScore(0);
                 setAnswerError('');
                 setAnalysis('');
                 setAiAnalysis(null);
@@ -687,7 +706,7 @@ export default function PracticeSession() {
                                 {Math.round((score / questionCount) * 100)}%
                                 accuracy
                             </p>
-                            <div className="practice-results-stats mt-8 grid grid-cols-2 gap-4">
+                            <div className="practice-results-stats mt-8 grid gap-4 sm:grid-cols-3">
                                 <div className="practice-results-stat practice-results-stat-correct rounded-2xl bg-[#eefbf5] p-4">
                                     <p className="practice-results-stat-value text-2xl font-bold text-[#168a55]">
                                         {score}
@@ -698,10 +717,18 @@ export default function PracticeSession() {
                                 </div>
                                 <div className="practice-results-stat practice-results-stat-incorrect rounded-2xl bg-[#fff1f3] p-4">
                                     <p className="practice-results-stat-value text-2xl font-bold text-[#dc4c64]">
-                                        {questionCount - score}
+                                        {incorrectCount}
                                     </p>
                                     <p className="practice-results-stat-label text-xs text-[#59618d]">
                                         Incorrect
+                                    </p>
+                                </div>
+                                <div className="practice-results-stat practice-results-stat-skipped rounded-2xl bg-[#fff0d8] p-4">
+                                    <p className="practice-results-stat-value text-2xl font-bold text-[#a56910]">
+                                        {skippedCount}
+                                    </p>
+                                    <p className="practice-results-stat-label text-xs text-[#59618d]">
+                                        Skipped
                                     </p>
                                 </div>
                             </div>
@@ -1113,9 +1140,22 @@ export default function PracticeSession() {
                                                 )}
                                             </div>
 
-                                            <div className="practice-answer-actions mt-6 flex flex-col gap-3 sm:flex-row">
+                                            <div className="practice-answer-actions mt-6 flex flex-col gap-3">
                                                 <button
-                                                    className="practice-check-answer mt-6 h-12 w-full rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="practice-skip-question h-12 w-full rounded-xl border border-[#dce0ef] text-sm font-semibold text-[#59618d] hover:border-[#7557e8] hover:text-[#7557e8] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    disabled={
+                                                        isAnswerChecked ||
+                                                        isSubmittingAnswer
+                                                    }
+                                                    onClick={
+                                                        skipCurrentQuestion
+                                                    }
+                                                    type="button"
+                                                >
+                                                    Skip
+                                                </button>
+                                                <button
+                                                    className="practice-check-answer h-12 w-full rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                                                     disabled={
                                                         !selectedOption ||
                                                         isAnswerChecked ||

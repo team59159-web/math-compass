@@ -146,7 +146,6 @@ export default function Home() {
                                     loop
                                     muted
                                     playsInline
-                                    poster="/hero-student.webp"
                                     preload="auto"
                                 >
                                     <source src="/hero-video.mp4" type="video/mp4" />
