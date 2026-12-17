@@ -1518,7 +1518,7 @@ export default function PracticeSession() {
                                     className="practice-image-modal-title truncate text-lg font-bold text-[#171d4a]"
                                     id="related-image-title"
                                 >
-                                    {selectedImage.original_name}
+                                    Related Image
                                 </h2>
                                 <button
                                     aria-label="Close related image"
@@ -1539,7 +1539,7 @@ export default function PracticeSession() {
                                 </p>
                             ) : (
                                 <img
-                                    alt={selectedImage.original_name}
+                                    alt="Question diagram"
                                     className="practice-image-modal-image mt-5 max-h-[70vh] w-full rounded-2xl object-contain"
                                     onError={() => setImageLoadError(true)}
                                     src={selectedImage.url}

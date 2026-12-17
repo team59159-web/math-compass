@@ -160,6 +160,7 @@ function SelectedImagePreview({
 }
 
 type QuestionForm = {
+    removed_media_ids: number[];
     question_number: string;
     competition_id: string;
     category_id: string;
@@ -209,6 +210,7 @@ type QuestionRow = {
 type QuestionStatus = 'all' | 'published' | 'draft' | 'unpublished';
 
 const initialQuestionForm: QuestionForm = {
+    removed_media_ids: [],
     question_number: '',
     competition_id: '',
     category_id: '',
@@ -319,6 +321,7 @@ export default function AdminControls() {
 
         setEditingQuestionId(question.id);
         setQuestionForm({
+            removed_media_ids: [],
             question_number: question.question_number ?? '',
             competition_id: String(question.competition_id),
             category_id: String(question.category_id),
@@ -369,6 +372,9 @@ export default function AdminControls() {
 
         if (editingQuestionId !== null) {
             formData.append('_method', 'PUT');
+            questionForm.removed_media_ids.forEach((id) =>
+                formData.append('removed_media_ids[]', String(id)),
+            );
         }
 
         questionForm.images.forEach((image) =>
@@ -847,43 +853,102 @@ export default function AdminControls() {
                                                 <div className="grid gap-3 sm:grid-cols-2">
                                                     {editingQuestion.media.map(
                                                         (media) => (
-                                                            <a
-                                                                className="flex min-w-0 items-center gap-3 rounded-xl border border-[#E3D7E4] p-3 transition hover:border-[#713D78]"
-                                                                href={media.url}
+                                                            <div
+                                                                className="space-y-2"
                                                                 key={media.id}
-                                                                rel="noopener noreferrer"
-                                                                target="_blank"
                                                             >
-                                                                {media.kind ===
-                                                                'image' ? (
-                                                                    <img
-                                                                        alt={
-                                                                            media.original_name
-                                                                        }
-                                                                        className="h-16 w-16 shrink-0 rounded-lg border border-[#E3D7E4] object-cover"
-                                                                        src={
-                                                                            media.url
-                                                                        }
-                                                                    />
-                                                                ) : (
-                                                                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-red-50 text-sm font-bold text-red-600">
-                                                                        PDF
+                                                                <a
+                                                                    className="flex min-w-0 items-center gap-3 rounded-xl border border-[#E3D7E4] p-3 transition hover:border-[#713D78]"
+                                                                    href={
+                                                                        media.url
+                                                                    }
+                                                                    rel="noopener noreferrer"
+                                                                    target="_blank"
+                                                                >
+                                                                    {media.kind ===
+                                                                    'image' ? (
+                                                                        <img
+                                                                            alt={
+                                                                                media.original_name
+                                                                            }
+                                                                            className="h-16 w-16 shrink-0 rounded-lg border border-[#E3D7E4] object-cover"
+                                                                            src={
+                                                                                media.url
+                                                                            }
+                                                                        />
+                                                                    ) : (
+                                                                        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-red-50 text-sm font-bold text-red-600">
+                                                                            PDF
+                                                                        </span>
+                                                                    )}
+                                                                    <span className="min-w-0">
+                                                                        <span className="block truncate text-sm font-medium text-[#211B2D]">
+                                                                            {
+                                                                                media.original_name
+                                                                            }
+                                                                        </span>
+                                                                        <span className="mt-1 block text-xs text-[#713D78]">
+                                                                            {media.kind ===
+                                                                            'image'
+                                                                                ? 'View image'
+                                                                                : 'Open PDF'}
+                                                                        </span>
                                                                     </span>
+                                                                </a>
+                                                                <button
+                                                                    aria-label={`${questionForm.removed_media_ids.includes(media.id) ? 'Keep' : 'Remove'} ${media.original_name}`}
+                                                                    className="rounded-lg border border-[#f2dfe5] px-3 py-2 text-xs font-medium text-red-700 disabled:opacity-50"
+                                                                    disabled={
+                                                                        processing
+                                                                    }
+                                                                    onClick={() =>
+                                                                        setQuestionForm(
+                                                                            (
+                                                                                current,
+                                                                            ) => ({
+                                                                                ...current,
+                                                                                removed_media_ids:
+                                                                                    current.removed_media_ids.includes(
+                                                                                        media.id,
+                                                                                    )
+                                                                                        ? current.removed_media_ids.filter(
+                                                                                              (
+                                                                                                  id,
+                                                                                              ) =>
+                                                                                                  id !==
+                                                                                                  media.id,
+                                                                                          )
+                                                                                        : [
+                                                                                              ...current.removed_media_ids,
+                                                                                              media.id,
+                                                                                          ],
+                                                                            }),
+                                                                        )
+                                                                    }
+                                                                    type="button"
+                                                                >
+                                                                    {questionForm.removed_media_ids.includes(
+                                                                        media.id,
+                                                                    )
+                                                                        ? 'Undo Remove'
+                                                                        : 'Remove'}
+                                                                </button>
+                                                                {questionForm.removed_media_ids.includes(
+                                                                    media.id,
+                                                                ) && (
+                                                                    <p
+                                                                        className="text-xs text-red-700"
+                                                                        role="status"
+                                                                    >
+                                                                        This
+                                                                        file
+                                                                        will be
+                                                                        removed
+                                                                        when you
+                                                                        save.
+                                                                    </p>
                                                                 )}
-                                                                <span className="min-w-0">
-                                                                    <span className="block truncate text-sm font-medium text-[#211B2D]">
-                                                                        {
-                                                                            media.original_name
-                                                                        }
-                                                                    </span>
-                                                                    <span className="mt-1 block text-xs text-[#713D78]">
-                                                                        {media.kind ===
-                                                                        'image'
-                                                                            ? 'View image'
-                                                                            : 'Open PDF'}
-                                                                    </span>
-                                                                </span>
-                                                            </a>
+                                                            </div>
                                                         ),
                                                     )}
                                                 </div>

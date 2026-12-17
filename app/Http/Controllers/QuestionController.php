@@ -161,12 +161,15 @@ class QuestionController extends Controller
     ): JsonResponse {
         /** @var array<int, string> $storedPaths */
         $storedPaths = [];
+        /** @var array<int, string> $removedPaths */
+        $removedPaths = [];
 
         try {
             $question = DB::transaction(function () use (
                 $request,
                 $question,
                 &$storedPaths,
+                &$removedPaths,
             ): Question {
                 $validated = $request->validated();
 
@@ -211,6 +214,12 @@ class QuestionController extends Controller
                     $storedPaths,
                 );
 
+                $removedMedia = $question->media()
+                    ->whereIn('id', $validated['removed_media_ids'] ?? [])
+                    ->get();
+                $removedPaths = $removedMedia->pluck('file_path')->all();
+                $question->media()->whereIn('id', $removedMedia->modelKeys())->delete();
+
                 return $question->load(['answers', 'media']);
             });
         } catch (Throwable $exception) {
@@ -218,6 +227,8 @@ class QuestionController extends Controller
 
             throw $exception;
         }
+
+        Storage::disk('public')->delete($removedPaths);
 
         return response()->json([
             'question' => $this->serializeQuestion($question),

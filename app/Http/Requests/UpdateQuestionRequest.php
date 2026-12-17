@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Question;
+use App\Models\QuestionMedia;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -49,6 +51,8 @@ class UpdateQuestionRequest extends FormRequest
     {
         $options = $this->input('options');
         $optionValues = is_array($options) ? array_values($options) : [];
+        /** @var Question $question */
+        $question = $this->route('question');
 
         return [
             'competition_id' => [
@@ -63,6 +67,13 @@ class UpdateQuestionRequest extends FormRequest
             ],
             'question' => ['required', 'string', 'max:5000'],
             'question_number' => ['nullable', 'string', 'max:255'],
+            'removed_media_ids' => ['sometimes', 'array'],
+            'removed_media_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists(QuestionMedia::class, 'id')->where('question_id', $question->id),
+            ],
             'options' => ['required', 'array:A,B,C,D,E', 'min:4', 'max:5'],
             'options.*' => ['required', 'string', 'max:1000', 'distinct'],
             'options.A' => ['required'],
