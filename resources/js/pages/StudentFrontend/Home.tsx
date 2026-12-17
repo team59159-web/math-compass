@@ -139,18 +139,12 @@ export default function Home() {
                             </div>
 
                             <div className="student-home-hero-visual relative min-w-0">
-                                <video
-                                    aria-label="Maths Compass introduction"
-                                    autoPlay
-                                    className="block h-auto w-full rounded-2xl object-[unset] object-center"
-                                    loop
-                                    muted
-                                    playsInline
-                                    preload="auto"
-                                >
-                                    <source src="/hero-video.mp4" type="video/mp4" />
-                                </video>
-                            </div>
+    <img
+        src="/hero-video-bg.gif"
+        alt="Maths Compass introduction"
+        className="block h-auto w-full rounded-2xl object-contain"
+    />
+</div>
                         </div>
                     </section>
 

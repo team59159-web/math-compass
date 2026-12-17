@@ -1,6 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import {
+    useEffect,
     useState,
     type ChangeEvent,
     type FormEvent,
@@ -107,6 +108,57 @@ function Select({
     );
 }
 
+function SelectedImagePreview({
+    file,
+    onRemove,
+    disabled,
+}: {
+    file: File;
+    onRemove: () => void;
+    disabled: boolean;
+}) {
+    const [previewUrl, setPreviewUrl] = useState('');
+
+    useEffect(() => {
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+
+        return () => URL.revokeObjectURL(url);
+    }, [file]);
+
+    return (
+        <div className="selected-image-preview flex min-w-0 items-center gap-3 rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] p-3">
+            {previewUrl && (
+                <img
+                    alt={file.name}
+                    className="h-16 w-16 shrink-0 rounded-lg border border-[#E3D7E4] object-contain"
+                    src={previewUrl}
+                />
+            )}
+            <div className="min-w-0 flex-1">
+                <p
+                    className="truncate text-sm font-medium text-[#211B2D]"
+                    title={file.name}
+                >
+                    {file.name}
+                </p>
+                <p className="mt-1 text-xs text-[#625964]">
+                    {Math.ceil(file.size / 1024)} KB
+                </p>
+            </div>
+            <button
+                aria-label={`Remove ${file.name}`}
+                className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-red-700 disabled:opacity-50"
+                disabled={disabled}
+                onClick={onRemove}
+                type="button"
+            >
+                Remove
+            </button>
+        </div>
+    );
+}
+
 type QuestionForm = {
     question_number: string;
     competition_id: string;
@@ -186,6 +238,7 @@ export default function AdminControls() {
         useState<QuestionForm>(initialQuestionForm);
     const [processing, setProcessing] = useState(false);
     const [submitError, setSubmitError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
     const [deletingQuestionId, setDeletingQuestionId] = useState<number | null>(
         null,
     );
@@ -243,6 +296,7 @@ export default function AdminControls() {
         status.charAt(0).toUpperCase() + status.slice(1);
 
     const openAddQuestion = () => {
+        setSuccessMessage('');
         setEditingQuestionId(null);
         setQuestionForm(initialQuestionForm);
         setSubmitError('');
@@ -250,6 +304,7 @@ export default function AdminControls() {
     };
 
     const openEditQuestion = (question: QuestionRow) => {
+        setSuccessMessage('');
         const options = {
             A: '',
             B: '',
@@ -331,6 +386,13 @@ export default function AdminControls() {
                 );
             }
             router.reload({ only: ['questions', 'questionCounts'] });
+            const uploadedFileCount =
+                questionForm.images.length + questionForm.pdfs.length;
+            setSuccessMessage(
+                uploadedFileCount > 0
+                    ? `Question saved successfully. ${uploadedFileCount} file${uploadedFileCount === 1 ? '' : 's'} uploaded successfully.`
+                    : 'Question saved successfully.',
+            );
             closeQuestionModal();
         } catch (error) {
             if (axios.isAxiosError(error) && error.response?.status === 422) {
@@ -430,6 +492,16 @@ export default function AdminControls() {
                                 </Icon>
                             </button> */}
                         </div>
+
+                        {successMessage && (
+                            <p
+                                aria-live="polite"
+                                className="question-save-success mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
+                                role="status"
+                            >
+                                {successMessage}
+                            </p>
+                        )}
 
                         <div className="questions-card relative overflow-hidden rounded-2xl border border-[#E3D7E4] bg-[#FFFCF7] shadow-[0_10px_35px_rgba(75,53,79,0.07)]">
                             <div className="table-scroll overflow-x-auto">
@@ -833,8 +905,10 @@ export default function AdminControls() {
                                                     <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
                                                 </Icon>
                                                 <p className="upload-text mt-2 text-sm font-medium text-[#625964]">
-                                                    Click to upload image or
-                                                    diagram
+                                                    {questionForm.images
+                                                        .length > 0
+                                                        ? `${questionForm.images.length} image${questionForm.images.length === 1 ? '' : 's'} selected`
+                                                        : 'Click to select image or diagram'}
                                                 </p>
                                                 <p className="upload-format mt-1 text-xs text-[#807383]">
                                                     PNG, JPG or SVG
@@ -843,8 +917,9 @@ export default function AdminControls() {
                                             <input
                                                 accept="image/png,image/jpeg,image/svg+xml"
                                                 className="image-upload-input hidden"
+                                                disabled={processing}
                                                 multiple
-                                                onChange={(event) =>
+                                                onChange={(event) => {
                                                     setQuestionForm(
                                                         (current) => ({
                                                             ...current,
@@ -854,11 +929,58 @@ export default function AdminControls() {
                                                                     [],
                                                             ),
                                                         }),
-                                                    )
-                                                }
+                                                    );
+                                                    event.target.value = '';
+                                                }}
                                                 type="file"
                                             />
                                         </label>
+                                        {questionForm.images.length > 0 && (
+                                            <div className="selected-images space-y-3">
+                                                <p
+                                                    aria-live="polite"
+                                                    className="text-xs font-medium text-[#713D78]"
+                                                    role="status"
+                                                >
+                                                    {questionForm.images.length}{' '}
+                                                    image
+                                                    {questionForm.images
+                                                        .length === 1
+                                                        ? ''
+                                                        : 's'}{' '}
+                                                    ready. Click Save to upload.
+                                                </p>
+                                                <div className="grid gap-3 sm:grid-cols-2">
+                                                    {questionForm.images.map(
+                                                        (file, index) => (
+                                                            <SelectedImagePreview
+                                                                disabled={
+                                                                    processing
+                                                                }
+                                                                file={file}
+                                                                key={`${file.name}-${file.lastModified}-${index}`}
+                                                                onRemove={() =>
+                                                                    setQuestionForm(
+                                                                        (
+                                                                            current,
+                                                                        ) => ({
+                                                                            ...current,
+                                                                            images: current.images.filter(
+                                                                                (
+                                                                                    image,
+                                                                                ) =>
+                                                                                    image !==
+                                                                                    file,
+                                                                            ),
+                                                                        }),
+                                                                    )
+                                                                }
+                                                            />
+                                                        ),
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="field-group pdf-upload-field space-y-2 sm:col-span-2">
                                         <FieldLabel>Related PDF</FieldLabel>
@@ -1060,7 +1182,13 @@ export default function AdminControls() {
                                     disabled={processing}
                                     type="submit"
                                 >
-                                    {processing ? 'Saving...' : 'Save'}
+                                    {processing
+                                        ? questionForm.images.length +
+                                              questionForm.pdfs.length >
+                                          0
+                                            ? 'Uploading and saving...'
+                                            : 'Saving...'
+                                        : 'Save'}
                                 </button>
                             </div>
                         </form>
