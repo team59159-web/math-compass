@@ -173,6 +173,7 @@ test('practice route provides published filtered question data', function () {
         'is_active' => true,
     ]);
     $question = Question::create([
+        'question_number' => 'Junior Paper A / Q-5(b)',
         'competition_id' => $competition->id,
         'category_id' => $category->id,
         'question_text' => 'Solve x² - 5x + 6 = 0',
@@ -233,6 +234,7 @@ test('practice route provides published filtered question data', function () {
         ->assertInertia(fn ($page) => $page
             ->component('StudentFrontend/PracticeSession')
             ->has('practiceQuestions', 1)
+            ->where('practiceQuestions.0.question_number', 'Junior Paper A / Q-5(b)')
             ->where('practiceQuestions.0.question', 'Solve x² - 5x + 6 = 0')
             ->where('practiceQuestions.0.answers.1.answer_text', 'x = 2 or x = 3')
             ->missing('practiceQuestions.0.correct_option')

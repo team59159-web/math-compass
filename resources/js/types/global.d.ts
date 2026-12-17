@@ -15,6 +15,7 @@ declare module '@inertiajs/core' {
             competitions: Array<{ id: number; name: string }>;
             categories: Array<{ id: number; name: string }>;
             questions?: Array<{
+                question_number: string | null;
                 id: number;
                 category_id: number;
                 competition_id: number;

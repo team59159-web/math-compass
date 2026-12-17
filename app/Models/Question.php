@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'competition_id',
     'category_id',
+    'question_number',
     'question_text',
     'correct_answer',
     'solution',

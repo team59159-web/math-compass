@@ -71,6 +71,7 @@ test('an admin can create a question with answers and related media', function (
 
     $response = $this->actingAs($admin, 'admin')
         ->post(route('admin.questions.store'), [
+            'question_number' => 'Junior 2026 / Q-12(a) & Bonus',
             'competition_id' => $competition->id,
             'category_id' => $category->id,
             'question' => 'What is 2 + 2?',
@@ -106,6 +107,7 @@ test('an admin can create a question with answers and related media', function (
     $response
         ->assertCreated()
         ->assertJsonPath('question.question', 'What is 2 + 2?')
+        ->assertJsonPath('question.question_number', 'Junior 2026 / Q-12(a) & Bonus')
         ->assertJsonPath('question.correct_answer', '4')
         ->assertJsonPath('question.year', 2026)
         ->assertJsonPath('question.difficulty', 'medium')
@@ -118,6 +120,7 @@ test('an admin can create a question with answers and related media', function (
 
     $this->assertDatabaseHas('questions', [
         'id' => $question->id,
+        'question_number' => 'Junior 2026 / Q-12(a) & Bonus',
         'competition_id' => $competition->id,
         'category_id' => $category->id,
         'correct_answer' => '4',
@@ -160,6 +163,7 @@ test('the question edit page provides links to existing images and PDFs', functi
         'is_active' => true,
     ]);
     $question = Question::create([
+        'question_number' => 'Paper A / 5(b)',
         'competition_id' => $competition->id,
         'category_id' => $category->id,
         'question_text' => 'What is 2 + 2?',
@@ -194,6 +198,7 @@ test('the question edit page provides links to existing images and PDFs', functi
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Admin/AdminControls')
+            ->where('questions.0.question_number', 'Paper A / 5(b)')
             ->where('questions.0.media.0.original_name', 'diagram.png')
             ->where(
                 'questions.0.media.0.url',
@@ -301,7 +306,7 @@ test('an unauthenticated user cannot create a question', function () {
     $this->assertDatabaseCount('questions', 0);
 });
 
-test('an admin can update a question and replace its answers', function () {
+test('an admin can update a question and replace its answers', function (?string $questionNumber) {
     Storage::fake('public');
 
     $admin = Admin::create([
@@ -320,6 +325,7 @@ test('an admin can update a question and replace its answers', function () {
         'is_active' => true,
     ]);
     $question = Question::create([
+        'question_number' => 'Old Question No',
         'competition_id' => $competition->id,
         'category_id' => $category->id,
         'question_text' => 'What is 2 + 2?',
@@ -339,6 +345,7 @@ test('an admin can update a question and replace its answers', function () {
 
     $response = $this->actingAs($admin, 'admin')
         ->putJson(route('admin.questions.update', $question), [
+            'question_number' => $questionNumber,
             'competition_id' => $competition->id,
             'category_id' => $category->id,
             'question' => 'What is 3 + 3?',
@@ -365,6 +372,7 @@ test('an admin can update a question and replace its answers', function () {
     $response
         ->assertOk()
         ->assertJsonPath('question.question', 'What is 3 + 3?')
+        ->assertJsonPath('question.question_number', $questionNumber)
         ->assertJsonPath('question.correct_answer', '6')
         ->assertJsonPath('question.year', 2025)
         ->assertJsonPath('question.difficulty', 'hard')
@@ -375,6 +383,7 @@ test('an admin can update a question and replace its answers', function () {
     $this->assertDatabaseHas('questions', [
         'id' => $question->id,
         'question_text' => 'What is 3 + 3?',
+        'question_number' => $questionNumber,
         'correct_answer' => '6',
         'solution' => 'Three plus three equals six.',
         'year' => 2025,
@@ -395,7 +404,10 @@ test('an admin can update a question and replace its answers', function () {
 
     $media = QuestionMedia::where('question_id', $question->id)->firstOrFail();
     Storage::disk('public')->assertExists($media->file_path);
-});
+})->with([
+    'custom text number' => ['Round 2 / Q-3(b) & Bonus'],
+    'number can be cleared' => [null],
+]);
 
 test('question forms resolve the selected option and validate optional E', function (
     array $extraOptions,

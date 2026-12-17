@@ -108,6 +108,7 @@ function Select({
 }
 
 type QuestionForm = {
+    question_number: string;
     competition_id: string;
     category_id: string;
     question: string;
@@ -129,6 +130,7 @@ type QuestionForm = {
 };
 
 type QuestionRow = {
+    question_number: string | null;
     id: number;
     category_id: number;
     competition_id: number;
@@ -155,6 +157,7 @@ type QuestionRow = {
 type QuestionStatus = 'all' | 'published' | 'draft' | 'unpublished';
 
 const initialQuestionForm: QuestionForm = {
+    question_number: '',
     competition_id: '',
     category_id: '',
     question: '',
@@ -261,6 +264,7 @@ export default function AdminControls() {
 
         setEditingQuestionId(question.id);
         setQuestionForm({
+            question_number: question.question_number ?? '',
             competition_id: String(question.competition_id),
             category_id: String(question.category_id),
             question: question.question,
@@ -296,6 +300,7 @@ export default function AdminControls() {
         formData.append('competition_id', questionForm.competition_id);
         formData.append('category_id', questionForm.category_id);
         formData.append('question', questionForm.question);
+        formData.append('question_number', questionForm.question_number);
         formData.append('options[A]', questionForm.options.A);
         formData.append('options[B]', questionForm.options.B);
         formData.append('options[C]', questionForm.options.C);
@@ -728,11 +733,27 @@ export default function AdminControls() {
                                             <option value="hard">Hard</option>
                                         </Select>
                                     </div>
+                                    <div className="field-group question-number-field space-y-2 sm:col-span-2">
+                                        <FieldLabel>Question No</FieldLabel>
+                                        <Input
+                                            maxLength={255}
+                                            onChange={(event) =>
+                                                setQuestionForm((current) => ({
+                                                    ...current,
+                                                    question_number:
+                                                        event.target.value,
+                                                }))
+                                            }
+                                            placeholder="e.g. Q-12(a) or Junior 2026 / 5"
+                                            value={questionForm.question_number}
+                                        />
+                                    </div>
                                     <div className="field-group question-field space-y-2 sm:col-span-2">
                                         <FieldLabel required>
                                             Question
                                         </FieldLabel>
-                                        <Input
+                                        <textarea
+                                            className="question-textarea min-h-32 w-full resize-y rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-3 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
                                             onChange={(event) =>
                                                 setQuestionForm((current) => ({
                                                     ...current,

@@ -62,6 +62,7 @@ class StoreQuestionRequest extends FormRequest
                 'exists:categories,id,is_active,1',
             ],
             'question' => ['required', 'string', 'max:5000'],
+            'question_number' => ['nullable', 'string', 'max:255'],
             'options' => ['required', 'array:A,B,C,D,E', 'min:4', 'max:5'],
             'options.*' => ['required', 'string', 'max:1000', 'distinct'],
             'options.A' => ['required'],

@@ -29,6 +29,7 @@ type QuestionMedia = {
 };
 
 type Question = {
+    question_number: string | null;
     id: number;
     question: string;
     category: string;
@@ -1056,6 +1057,14 @@ export default function PracticeSession() {
                                                         'Not set'}
                                                 </span>
                                             </div>
+
+                                            {currentQuestion.question_number && (
+                                                <p className="practice-question-number mt-3 w-fit max-w-full rounded-md bg-[#EFE7F0] px-2 py-2 text-xs leading-5 font-semibold break-words text-[#713D78]">
+                                                    {
+                                                        currentQuestion.question_number
+                                                    }
+                                                </p>
+                                            )}
 
                                             <h2 className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl">
                                                 {currentQuestion.question}
