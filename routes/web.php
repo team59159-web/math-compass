@@ -9,6 +9,7 @@ use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\PracticeAiAnalysisController;
 use App\Http\Controllers\PracticeAnswerController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\QuestionMediaController;
 use App\Http\Controllers\StudentPracticeController;
 use Illuminate\Support\Facades\Route;
 
@@ -97,3 +98,8 @@ Route::put('/admin/questions/{question}', [QuestionController::class, 'update'])
 Route::delete('/admin/questions/{question}', [QuestionController::class, 'destroy'])
     ->middleware('auth:admin')
     ->name('admin.questions.destroy');
+
+Route::delete('/admin/questions/{question}/media/{media}', [QuestionMediaController::class, 'destroy'])
+    ->middleware('auth:admin')
+    ->scopeBindings()
+    ->name('admin.questions.media.destroy');

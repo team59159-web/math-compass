@@ -14,6 +14,7 @@ import {
     update as updateQuestion,
 } from '@/actions/App/Http/Controllers/QuestionController';
 import AdminSidebar from './AdminSidebar';
+import { destroy as destroyQuestionMedia } from '@/actions/App/Http/Controllers/QuestionMediaController';
 import AdminTopbar from './AdminTopbar';
 
 type IconProps = {
@@ -160,7 +161,6 @@ function SelectedImagePreview({
 }
 
 type QuestionForm = {
-    removed_media_ids: number[];
     question_number: string;
     competition_id: string;
     category_id: string;
@@ -210,7 +210,6 @@ type QuestionRow = {
 type QuestionStatus = 'all' | 'published' | 'draft' | 'unpublished';
 
 const initialQuestionForm: QuestionForm = {
-    removed_media_ids: [],
     question_number: '',
     competition_id: '',
     category_id: '',
@@ -241,6 +240,9 @@ export default function AdminControls() {
     const [processing, setProcessing] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+    const [deletedMediaIds, setDeletedMediaIds] = useState<number[]>([]);
+    const [deletingMediaId, setDeletingMediaId] = useState<number | null>(null);
+    const [mediaRemovalMessage, setMediaRemovalMessage] = useState('');
     const [deletingQuestionId, setDeletingQuestionId] = useState<number | null>(
         null,
     );
@@ -281,6 +283,10 @@ export default function AdminControls() {
         editingQuestionId === null
             ? undefined
             : questions.find((question) => question.id === editingQuestionId);
+    const existingMedia =
+        editingQuestion?.media.filter(
+            (media) => !deletedMediaIds.includes(media.id),
+        ) ?? [];
     const normalizedSearch = searchQuery.trim().toLowerCase();
     const visibleQuestions = normalizedSearch
         ? statusQuestions.filter((question) =>
@@ -298,6 +304,8 @@ export default function AdminControls() {
         status.charAt(0).toUpperCase() + status.slice(1);
 
     const openAddQuestion = () => {
+        setDeletedMediaIds([]);
+        setMediaRemovalMessage('');
         setSuccessMessage('');
         setEditingQuestionId(null);
         setQuestionForm(initialQuestionForm);
@@ -306,6 +314,8 @@ export default function AdminControls() {
     };
 
     const openEditQuestion = (question: QuestionRow) => {
+        setDeletedMediaIds([]);
+        setMediaRemovalMessage('');
         setSuccessMessage('');
         const options = {
             A: '',
@@ -321,7 +331,6 @@ export default function AdminControls() {
 
         setEditingQuestionId(question.id);
         setQuestionForm({
-            removed_media_ids: [],
             question_number: question.question_number ?? '',
             competition_id: String(question.competition_id),
             category_id: String(question.category_id),
@@ -343,6 +352,9 @@ export default function AdminControls() {
     };
 
     const closeQuestionModal = () => {
+        if (deletingMediaId !== null) {
+            return;
+        }
         setIsQuestionModalOpen(false);
         setEditingQuestionId(null);
         setQuestionForm(initialQuestionForm);
@@ -351,6 +363,9 @@ export default function AdminControls() {
 
     const handleQuestionSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (processing || deletingMediaId !== null) {
+            return;
+        }
         setProcessing(true);
         setSubmitError('');
 
@@ -372,9 +387,6 @@ export default function AdminControls() {
 
         if (editingQuestionId !== null) {
             formData.append('_method', 'PUT');
-            questionForm.removed_media_ids.forEach((id) =>
-                formData.append('removed_media_ids[]', String(id)),
-            );
         }
 
         questionForm.images.forEach((image) =>
@@ -403,7 +415,13 @@ export default function AdminControls() {
         } catch (error) {
             if (axios.isAxiosError(error) && error.response?.status === 422) {
                 setSubmitError(
-                    'Please check the question fields and upload formats.',
+                    Object.values(error.response.data.errors ?? {})
+                        .flat()
+                        .find(
+                            (message): message is string =>
+                                typeof message === 'string',
+                        ) ??
+                        'Please check the question fields and upload formats.',
                 );
             } else {
                 setSubmitError(
@@ -412,6 +430,35 @@ export default function AdminControls() {
             }
         } finally {
             setProcessing(false);
+        }
+    };
+
+    const handleRemoveMedia = async (media: QuestionRow['media'][number]) => {
+        if (
+            editingQuestionId === null ||
+            deletingMediaId !== null ||
+            processing
+        ) {
+            return;
+        }
+        setDeletingMediaId(media.id);
+        setSubmitError('');
+        setMediaRemovalMessage('');
+
+        try {
+            await axios.delete(
+                destroyQuestionMedia.url({
+                    question: editingQuestionId,
+                    media: media.id,
+                }),
+            );
+            setDeletedMediaIds((current) => [...current, media.id]);
+            setMediaRemovalMessage('File removed successfully.');
+            router.reload({ only: ['questions'] });
+        } catch {
+            setSubmitError('Unable to remove this file. Please try again.');
+        } finally {
+            setDeletingMediaId(null);
         }
     };
 
@@ -849,9 +896,9 @@ export default function AdminControls() {
                                             <FieldLabel>
                                                 Uploaded Files
                                             </FieldLabel>
-                                            {editingQuestion?.media.length ? (
+                                            {existingMedia.length ? (
                                                 <div className="grid gap-3 sm:grid-cols-2">
-                                                    {editingQuestion.media.map(
+                                                    {existingMedia.map(
                                                         (media) => (
                                                             <div
                                                                 className="space-y-2"
@@ -896,58 +943,25 @@ export default function AdminControls() {
                                                                     </span>
                                                                 </a>
                                                                 <button
-                                                                    aria-label={`${questionForm.removed_media_ids.includes(media.id) ? 'Keep' : 'Remove'} ${media.original_name}`}
+                                                                    aria-label={`Remove ${media.original_name}`}
                                                                     className="rounded-lg border border-[#f2dfe5] px-3 py-2 text-xs font-medium text-red-700 disabled:opacity-50"
                                                                     disabled={
-                                                                        processing
+                                                                        processing ||
+                                                                        deletingMediaId !==
+                                                                            null
                                                                     }
                                                                     onClick={() =>
-                                                                        setQuestionForm(
-                                                                            (
-                                                                                current,
-                                                                            ) => ({
-                                                                                ...current,
-                                                                                removed_media_ids:
-                                                                                    current.removed_media_ids.includes(
-                                                                                        media.id,
-                                                                                    )
-                                                                                        ? current.removed_media_ids.filter(
-                                                                                              (
-                                                                                                  id,
-                                                                                              ) =>
-                                                                                                  id !==
-                                                                                                  media.id,
-                                                                                          )
-                                                                                        : [
-                                                                                              ...current.removed_media_ids,
-                                                                                              media.id,
-                                                                                          ],
-                                                                            }),
+                                                                        handleRemoveMedia(
+                                                                            media,
                                                                         )
                                                                     }
                                                                     type="button"
                                                                 >
-                                                                    {questionForm.removed_media_ids.includes(
-                                                                        media.id,
-                                                                    )
-                                                                        ? 'Undo Remove'
+                                                                    {deletingMediaId ===
+                                                                    media.id
+                                                                        ? 'Removing...'
                                                                         : 'Remove'}
                                                                 </button>
-                                                                {questionForm.removed_media_ids.includes(
-                                                                    media.id,
-                                                                ) && (
-                                                                    <p
-                                                                        className="text-xs text-red-700"
-                                                                        role="status"
-                                                                    >
-                                                                        This
-                                                                        file
-                                                                        will be
-                                                                        removed
-                                                                        when you
-                                                                        save.
-                                                                    </p>
-                                                                )}
                                                             </div>
                                                         ),
                                                     )}
@@ -976,26 +990,29 @@ export default function AdminControls() {
                                                         : 'Click to select image or diagram'}
                                                 </p>
                                                 <p className="upload-format mt-1 text-xs text-[#807383]">
-                                                    PNG, JPG or SVG
+                                                    PNG, JPG, SVG or WEBP · Up
+                                                    to 5 MB per image
                                                 </p>
                                             </div>
                                             <input
-                                                accept="image/png,image/jpeg,image/svg+xml"
+                                                accept="image/png,image/jpeg,image/svg+xml,image/webp"
                                                 className="image-upload-input hidden"
                                                 disabled={processing}
                                                 multiple
                                                 onChange={(event) => {
+                                                    const selectedImages =
+                                                        Array.from(
+                                                            event.currentTarget
+                                                                .files ?? [],
+                                                        );
                                                     setQuestionForm(
                                                         (current) => ({
                                                             ...current,
-                                                            images: Array.from(
-                                                                event.target
-                                                                    .files ??
-                                                                    [],
-                                                            ),
+                                                            images: selectedImages,
                                                         }),
                                                     );
-                                                    event.target.value = '';
+                                                    event.currentTarget.value =
+                                                        '';
                                                 }}
                                                 type="file"
                                             />
@@ -1225,6 +1242,15 @@ export default function AdminControls() {
                                 </div>
                             </section>
 
+                            {mediaRemovalMessage && (
+                                <p
+                                    aria-live="polite"
+                                    className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800"
+                                    role="status"
+                                >
+                                    {mediaRemovalMessage}
+                                </p>
+                            )}
                             {submitError && (
                                 <p
                                     aria-live="polite"
@@ -1244,7 +1270,9 @@ export default function AdminControls() {
                                 </button>
                                 <button
                                     className="save-button ui-button h-11 rounded-xl bg-[#713D78] px-7 text-white shadow-lg shadow-[#713D78]/20"
-                                    disabled={processing}
+                                    disabled={
+                                        processing || deletingMediaId !== null
+                                    }
                                     type="submit"
                                 >
                                     {processing
