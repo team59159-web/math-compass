@@ -49,9 +49,7 @@ export default function Footer() {
                         </span>
                     </div>
                     <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
-                        An AI-powered maths competition platform that helps
-                        students practise smarter and improve with smart
-                        feedback.
+                        Challenging maths with AI feedback.
                     </p>
                 </section>
 

@@ -32,7 +32,7 @@ type Question = {
     competition: string;
     solution: string;
     answers: Array<{
-        label: 'A' | 'B' | 'C' | 'D';
+        label: 'A' | 'B' | 'C' | 'D' | 'E';
         answer_text: string;
     }>;
     media: QuestionMedia[];

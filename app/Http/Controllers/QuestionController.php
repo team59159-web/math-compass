@@ -43,7 +43,7 @@ class QuestionController extends Controller
                     'answers',
                     'media',
                 ])
-                ->orderBy('id')
+                ->orderByDesc('id')
                 ->get([
                     'id',
                     'category_id',

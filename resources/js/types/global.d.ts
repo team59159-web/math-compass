@@ -27,7 +27,7 @@ declare module '@inertiajs/core' {
                 year: number | null;
                 difficulty: 'easy' | 'medium' | 'hard' | null;
                 answers: Array<{
-                    label: 'A' | 'B' | 'C' | 'D';
+                    label: 'A' | 'B' | 'C' | 'D' | 'E';
                     answer_text: string;
                 }>;
                 media: Array<{

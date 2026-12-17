@@ -64,6 +64,8 @@ function Input({
     required = false,
     min,
     max,
+    pattern,
+    maxLength,
 }: {
     placeholder: string;
     type?: string;
@@ -72,11 +74,15 @@ function Input({
     required?: boolean;
     min?: number;
     max?: number;
+    pattern?: string;
+    maxLength?: number;
 }) {
     return (
         <input
             className="form-input h-11 w-full rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
             max={max}
+            maxLength={maxLength}
+            pattern={pattern}
             min={min}
             onChange={onChange}
             placeholder={placeholder}
@@ -110,6 +116,7 @@ type QuestionForm = {
         B: string;
         C: string;
         D: string;
+        E: string;
     };
 
     correct_answer: string;
@@ -134,7 +141,7 @@ type QuestionRow = {
     year: number | null;
     difficulty: 'easy' | 'medium' | 'hard' | null;
     answers: Array<{
-        label: 'A' | 'B' | 'C' | 'D';
+        label: 'A' | 'B' | 'C' | 'D' | 'E';
         answer_text: string;
     }>;
     media: Array<{
@@ -156,6 +163,7 @@ const initialQuestionForm: QuestionForm = {
         B: '',
         C: '',
         D: '',
+        E: '',
     },
     correct_answer: '',
     solution: '',
@@ -244,6 +252,7 @@ export default function AdminControls() {
             B: '',
             C: '',
             D: '',
+            E: '',
         };
 
         question.answers.forEach((answer) => {
@@ -256,7 +265,10 @@ export default function AdminControls() {
             category_id: String(question.category_id),
             question: question.question,
             options,
-            correct_answer: question.correct_answer,
+            correct_answer:
+                question.answers.find(
+                    (answer) => answer.answer_text === question.correct_answer,
+                )?.label ?? '',
             solution: question.solution ?? '',
             year: question.year === null ? '' : String(question.year),
             difficulty: question.difficulty ?? 'easy',
@@ -288,6 +300,7 @@ export default function AdminControls() {
         formData.append('options[B]', questionForm.options.B);
         formData.append('options[C]', questionForm.options.C);
         formData.append('options[D]', questionForm.options.D);
+        formData.append('options[E]', questionForm.options.E);
         formData.append('correct_answer', questionForm.correct_answer);
         formData.append('solution', questionForm.solution);
         formData.append('year', questionForm.year);
@@ -482,7 +495,6 @@ export default function AdminControls() {
                                                 </td>
                                                 <td className="question-actions px-5 py-4">
                                                     <div className="actions-group flex justify-center gap-2">
-                                                        
                                                         <button
                                                             aria-label="Edit question"
                                                             className="edit-question-button rounded-lg border border-[#E3D7E4] p-2 text-[#625964] hover:border-[#713D78] hover:text-[#713D78]"
@@ -858,7 +870,7 @@ export default function AdminControls() {
                                     </h3>
                                 </div>
                                 <div className="answer-options-grid ui-content-gap grid sm:grid-cols-2">
-                                    {(['A', 'B', 'C', 'D'] as const).map(
+                                    {(['A', 'B', 'C', 'D', 'E'] as const).map(
                                         (option) => (
                                             <div
                                                 className="field-group option-field space-y-2"
@@ -866,6 +878,9 @@ export default function AdminControls() {
                                             >
                                                 <FieldLabel>
                                                     Option {option}
+                                                    {option === 'E'
+                                                        ? ' (optional)'
+                                                        : ''}
                                                 </FieldLabel>
                                                 <Input
                                                     onChange={(event) =>
@@ -883,7 +898,7 @@ export default function AdminControls() {
                                                         )
                                                     }
                                                     placeholder={`Enter option ${option.toLowerCase()}`}
-                                                    required
+                                                    required={option !== 'E'}
                                                     value={
                                                         questionForm.options[
                                                             option
@@ -894,19 +909,36 @@ export default function AdminControls() {
                                         ),
                                     )}
                                     <div className="field-group answer-field space-y-2 sm:col-span-2">
-                                        <FieldLabel required>Answer</FieldLabel>
+                                        <FieldLabel required>
+                                            Correct Answer Option
+                                        </FieldLabel>
                                         <Input
+                                            maxLength={1}
+                                            pattern="[A-Ea-e]"
                                             onChange={(event) =>
                                                 setQuestionForm((current) => ({
                                                     ...current,
                                                     correct_answer:
-                                                        event.target.value,
+                                                        event.target.value.toUpperCase(),
                                                 }))
                                             }
-                                            placeholder="Enter correct answer"
+                                            placeholder="Enter A, B, C, D or E"
                                             required
                                             value={questionForm.correct_answer}
                                         />
+                                        {questionForm.correct_answer && (
+                                            <p className="text-sm text-[#625964]">
+                                                Selected answer:{' '}
+                                                {Object.entries(
+                                                    questionForm.options,
+                                                ).find(
+                                                    ([label]) =>
+                                                        label ===
+                                                        questionForm.correct_answer,
+                                                )?.[1] ||
+                                                    'Enter a value for the selected option.'}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </section>

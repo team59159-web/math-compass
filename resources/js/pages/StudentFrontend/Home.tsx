@@ -75,17 +75,15 @@ export default function Home() {
                                     AI-Powered Maths Learning
                                 </span>
                                 <h1 className="student-home-title mt-5 text-4xl leading-tight font-bold tracking-tight text-[#171d4a] sm:text-5xl lg:text-[3.35rem]">
-                                    Practice. Solve.
+                                    Challenging Maths
                                     <br />
-                                    Improve{' '}
+                                    For high {' '}
                                     <span className="bg-gradient-to-r from-[#6255df] to-[#9053e8] bg-clip-text text-transparent">
-                                        with AI.
+                                    achieving students.
                                     </span>
                                 </h1>
                                 <p className="student-home-description mt-5 max-w-xl text-base leading-7 text-[#59618d]">
-                                    A smart platform to practice competition
-                                    maths, write your working, get AI feedback
-                                    and improve your problem-solving skills.
+                                    Join our vibrant community of students tackling the most challenging problems in mathematics. Collaborate, compete, and discover the beauty of numbers.
                                 </p>
                                 <div className="student-home-actions mt-7 flex flex-col gap-3 sm:flex-row">
                                     <Link
@@ -145,7 +143,12 @@ export default function Home() {
                                 <img
                                     alt="Student practising maths with a laptop"
                                     className="absolute inset-0 h-full w-full object-contain object-center"
-                                    src="/hero-student.webp"
+                                    fetchPriority="high"
+                                    height={1024}
+                                    sizes="(min-width: 80rem) 639.36px, (min-width: 64rem) calc(54vw - 51.84px), (min-width: 40rem) min(calc(100vw - 64px), 585px), min(calc(100vw - 40px), 465px)"
+                                    src="/hero-student-640.webp"
+                                    srcSet="/hero-student-480.webp 480w, /hero-student-640.webp 640w, /hero-student-960.webp 960w, /hero-student-1280.webp 1280w, /hero-student.webp 1536w"
+                                    width={1536}
                                 />
                             </div>
                         </div>
@@ -229,11 +232,11 @@ export default function Home() {
 
                             <div className="student-home-built-copy">
                                 <h2 className="text-3xl font-bold text-[#171d4a]">
-                                    Built for Maths Competitions
+                                    Built for challenging maths
                                 </h2>
                                 <ul className="mt-6 flex flex-col gap-4">
                                     {[
-                                        'Attempt initial 10 challenge questions',
+                                        'Attempt from a plethora of questions',
                                         'Write and analyse your calculations with AI',
                                         'Get instant feedback and detailed solutions',
                                         'Improve your speed, accuracy and understanding',

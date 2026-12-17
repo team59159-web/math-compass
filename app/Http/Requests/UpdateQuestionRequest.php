@@ -15,6 +15,31 @@ class UpdateQuestionRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $options = $this->input('options');
+
+        if (! is_array($options)) {
+            return;
+        }
+
+        if (array_key_exists('E', $options) && ($options['E'] === null || $options['E'] === '')) {
+            unset($options['E']);
+        }
+
+        $correctAnswer = $this->input('correct_answer');
+
+        if (is_string($correctAnswer)) {
+            $answerLabel = strtoupper(trim($correctAnswer));
+
+            if (in_array($answerLabel, ['A', 'B', 'C', 'D', 'E'], true)) {
+                $correctAnswer = $options[$answerLabel] ?? null;
+            }
+        }
+
+        $this->merge(['options' => $options, 'correct_answer' => $correctAnswer]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -37,7 +62,7 @@ class UpdateQuestionRequest extends FormRequest
                 'exists:categories,id,is_active,1',
             ],
             'question' => ['required', 'string', 'max:5000'],
-            'options' => ['required', 'array', 'size:4'],
+            'options' => ['required', 'array:A,B,C,D,E', 'min:4', 'max:5'],
             'options.*' => ['required', 'string', 'max:1000', 'distinct'],
             'options.A' => ['required'],
             'options.B' => ['required'],

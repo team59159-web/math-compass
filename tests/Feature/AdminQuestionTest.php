@@ -9,6 +9,47 @@ use App\Models\QuestionMedia;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+test('the admin question list shows the latest added question first', function () {
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $olderQuestion = Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'What is 2 + 2?',
+        'correct_answer' => '4',
+        'status' => 'published',
+    ]);
+    $latestQuestion = Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'What is 3 + 3?',
+        'correct_answer' => '6',
+        'status' => 'draft',
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.questions.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/AdminControls')
+            ->has('questions', 2)
+            ->where('questions.0.id', $latestQuestion->id)
+            ->where('questions.1.id', $olderQuestion->id));
+});
+
 test('an admin can create a question with answers and related media', function () {
     Storage::fake('public');
 
@@ -355,6 +396,85 @@ test('an admin can update a question and replace its answers', function () {
     $media = QuestionMedia::where('question_id', $question->id)->firstOrFail();
     Storage::disk('public')->assertExists($media->file_path);
 });
+
+test('question forms resolve the selected option and validate optional E', function (
+    array $extraOptions,
+    string $selectedAnswer,
+    ?string $expectedAnswer,
+    string $action,
+) {
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $options = [...['A' => '2', 'B' => '4', 'C' => '6', 'D' => '8'], ...$extraOptions];
+    $payload = [
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question' => 'What is 2 + 2?',
+        'options' => $options,
+        'correct_answer' => $selectedAnswer,
+        'year' => 2026,
+        'difficulty' => 'easy',
+        'status' => 'published',
+    ];
+    $question = $action === 'update' ? Question::create([
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question_text' => 'Old question',
+        'correct_answer' => '2',
+        'status' => 'draft',
+    ]) : null;
+    $this->actingAs($admin, 'admin');
+
+    $response = $question === null
+        ? $this->postJson(route('admin.questions.store'), $payload)
+        : $this->putJson(route('admin.questions.update', $question), $payload);
+
+    if ($expectedAnswer === null) {
+        $response->assertUnprocessable()->assertJsonValidationErrors('correct_answer');
+        $this->assertDatabaseCount('question_answers', 0);
+        $this->assertDatabaseCount('questions', $question === null ? 0 : 1);
+
+        if ($question !== null) {
+            $this->assertDatabaseHas('questions', ['id' => $question->id, 'correct_answer' => '2']);
+        }
+
+        return;
+    }
+
+    $response->assertSuccessful()->assertJsonPath('question.correct_answer', $expectedAnswer);
+    $this->assertDatabaseHas('questions', [
+        'id' => $response->json('question.id'),
+        'correct_answer' => $expectedAnswer,
+    ]);
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $response->json('question.id'),
+        'label' => strtoupper(trim($selectedAnswer)),
+        'answer_text' => $expectedAnswer,
+        'is_correct' => true,
+    ]);
+    $this->assertDatabaseCount('question_answers', ($extraOptions['E'] ?? '') === '' ? 4 : 5);
+})->with([
+    'B resolves to its answer value' => [[], 'B', '4'],
+    'lowercase letter is accepted' => [[], ' b ', '4'],
+    'E is accepted as the correct option' => [['E' => '10'], 'E', '10'],
+    'empty E is omitted' => [['E' => ''], 'B', '4'],
+    'blank E cannot be selected' => [['E' => ''], 'E', null],
+    'missing E cannot be selected' => [[], 'E', null],
+    'unknown option cannot be selected' => [[], 'F', null],
+])->with(['store', 'update']);
 
 test('an admin can delete a question and its related data', function () {
     Storage::fake('public');
