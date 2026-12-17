@@ -138,18 +138,19 @@ export default function Home() {
                                 </div>
                             </div>
 
-                            <div className="student-home-hero-visual relative min-h-[310px] sm:min-h-[390px] lg:min-h-[470px]">
-                                <div className="absolute inset-0 rounded-2xl bg-[#EFE7F0]" />
-                                <img
-                                    alt="Student practising maths with a laptop"
-                                    className="absolute inset-0 h-full w-full object-contain object-center"
-                                    fetchPriority="high"
-                                    height={1024}
-                                    sizes="(min-width: 80rem) 639.36px, (min-width: 64rem) calc(54vw - 51.84px), (min-width: 40rem) min(calc(100vw - 64px), 585px), min(calc(100vw - 40px), 465px)"
-                                    src="/hero-student-640.webp"
-                                    srcSet="/hero-student-480.webp 480w, /hero-student-640.webp 640w, /hero-student-960.webp 960w, /hero-student-1280.webp 1280w, /hero-student.webp 1536w"
-                                    width={1536}
-                                />
+                            <div className="student-home-hero-visual relative min-w-0">
+                                <video
+                                    aria-label="Maths Compass introduction"
+                                    autoPlay
+                                    className="block h-auto w-full rounded-2xl object-[unset] object-center"
+                                    loop
+                                    muted
+                                    playsInline
+                                    poster="/hero-student.webp"
+                                    preload="auto"
+                                >
+                                    <source src="/hero-video.mp4" type="video/mp4" />
+                                </video>
                             </div>
                         </div>
                     </section>
