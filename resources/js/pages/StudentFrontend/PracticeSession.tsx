@@ -14,7 +14,12 @@ import Footer from './Footer';
 import Navbar from './Navbar';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
-type Tool = 'pen' | 'eraser';
+type Tool = 'pen' | 'eraser' | 'scroll';
+
+const workingPaperWidth = 900;
+const initialWorkingPaperHeight = 1800;
+const workingPaperExtension = 900;
+const drawingHistoryByteLimit = 32 * 1024 * 1024;
 
 type QuestionMedia = {
     id: number;
@@ -191,7 +196,10 @@ export default function PracticeSession() {
     );
     const [imageLoadError, setImageLoadError] = useState(false);
     const filterSidebarRef = useRef<HTMLElement | null>(null);
+    const questionCardRef = useRef<HTMLElement | null>(null);
+    const workingCardRef = useRef<HTMLElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const canvasViewportRef = useRef<HTMLDivElement>(null);
     const drawingRef = useRef(false);
     const historyRef = useRef<ImageData[]>([]);
     const aiAnalysisRequestVersionRef = useRef(0);
@@ -285,12 +293,36 @@ export default function PracticeSession() {
             return;
         }
 
+        canvas.height = initialWorkingPaperHeight;
         drawHorizontalCanvasLines(canvas, context);
+        drawingRef.current = false;
         historyRef.current = [];
+        if (canvasViewportRef.current) {
+            canvasViewportRef.current.scrollTop = 0;
+        }
         cancelActiveAiAnalysis();
         setAiAnalysis(null);
         setAiAnalysisError('');
-    }, [cancelActiveAiAnalysis, currentQuestionIndex]);
+    }, [cancelActiveAiAnalysis, currentQuestionIndex, currentQuestion?.id]);
+
+    useEffect(() => {
+        const questionCard = questionCardRef.current;
+        const workingCard = workingCardRef.current;
+
+        if (!questionCard || !workingCard) {
+            return;
+        }
+
+        const matchQuestionHeight = () => {
+            workingCard.style.height = `${questionCard.getBoundingClientRect().height}px`;
+        };
+        const observer = new ResizeObserver(matchQuestionHeight);
+
+        matchQuestionHeight();
+        observer.observe(questionCard);
+
+        return () => observer.disconnect();
+    }, [currentQuestion?.id, showResults]);
 
     const getCanvasPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current;
@@ -312,14 +344,37 @@ export default function PracticeSession() {
         const context = canvas?.getContext('2d');
         const point = getCanvasPoint(event);
 
-        if (!canvas || !context || !point) {
+        if (
+            tool === 'scroll' ||
+            !event.isPrimary ||
+            event.button !== 0 ||
+            !canvas ||
+            !context ||
+            !point
+        ) {
             return;
         }
 
         drawingRef.current = true;
-        historyRef.current.push(
-            context.getImageData(0, 0, canvas.width, canvas.height),
+        const previousImage = context.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
         );
+        let historyBytes = historyRef.current.reduce(
+            (total, image) => total + image.data.byteLength,
+            previousImage.data.byteLength,
+        );
+
+        while (
+            historyBytes > drawingHistoryByteLimit &&
+            historyRef.current.length > 0
+        ) {
+            historyBytes -= historyRef.current.shift()!.data.byteLength;
+        }
+
+        historyRef.current.push(previousImage);
         context.beginPath();
         context.moveTo(point.x, point.y);
         context.lineCap = 'round';
@@ -342,8 +397,46 @@ export default function PracticeSession() {
         context.stroke();
     };
 
-    const stopDrawing = () => {
+    const stopDrawing = (event?: ReactPointerEvent<HTMLCanvasElement>) => {
         drawingRef.current = false;
+
+        if (event?.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+    };
+
+    const extendWorkingPaper = () => {
+        const canvas = canvasRef.current;
+        const context = canvas?.getContext('2d');
+
+        if (!canvas || !context || drawingRef.current) {
+            return;
+        }
+
+        const previousImage = context.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+        );
+
+        // Changing the bitmap height clears it; restore the existing paper after extending.
+        canvas.height += workingPaperExtension;
+        drawHorizontalCanvasLines(canvas, context);
+        context.putImageData(previousImage, 0, 0);
+    };
+
+    const scrollWorkingPaper = () => {
+        drawingRef.current = false;
+        const viewport = canvasViewportRef.current;
+
+        if (
+            viewport &&
+            viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <
+                120
+        ) {
+            extendWorkingPaper();
+        }
     };
 
     const undoDrawing = () => {
@@ -355,6 +448,7 @@ export default function PracticeSession() {
             return;
         }
 
+        drawHorizontalCanvasLines(canvas, context);
         context.putImageData(previousImage, 0, 0);
     };
 
@@ -366,8 +460,13 @@ export default function PracticeSession() {
             return;
         }
 
+        drawingRef.current = false;
+        canvas.height = initialWorkingPaperHeight;
         drawHorizontalCanvasLines(canvas, context);
         historyRef.current = [];
+        if (canvasViewportRef.current) {
+            canvasViewportRef.current.scrollTop = 0;
+        }
     };
 
     const analyseWorking = async () => {
@@ -897,7 +996,10 @@ export default function PracticeSession() {
                                     </section>
                                 ) : (
                                     <>
-                                        <section className="practice-question-card self-start rounded-3xl border border-[#e1e4ef] bg-white p-6 shadow-[0_12px_40px_rgba(55,63,112,0.07)] sm:p-8">
+                                        <section
+                                            className="practice-question-card self-start rounded-3xl border border-[#e1e4ef] bg-white p-6 shadow-[0_12px_40px_rgba(55,63,112,0.07)] sm:p-8"
+                                            ref={questionCardRef}
+                                        >
                                             <div className="practice-question-meta flex flex-wrap gap-2 text-xs font-medium">
                                                 <span className="practice-question-category rounded-full bg-[#eef0ff] px-3 py-1 text-[#59618d]">
                                                     {currentQuestion.category}
@@ -1083,8 +1185,11 @@ export default function PracticeSession() {
                                             )}
                                         </section>
 
-                                        <section className="practice-working-card rounded-3xl border border-[#e1e4ef] bg-white p-6 shadow-[0_12px_40px_rgba(55,63,112,0.07)] sm:p-8">
-                                            <div className="practice-working-header flex items-center justify-between">
+                                        <section
+                                            className="practice-working-card flex min-h-0 flex-col self-start overflow-y-auto rounded-3xl border border-[#e1e4ef] bg-white p-6 shadow-[0_12px_40px_rgba(55,63,112,0.07)] sm:p-8"
+                                            ref={workingCardRef}
+                                        >
+                                            <div className="practice-working-header flex shrink-0 items-center justify-between">
                                                 <div className="practice-working-heading">
                                                     <h2 className="practice-working-title text-lg font-bold text-[#171d4a]">
                                                         Rough Paper
@@ -1096,8 +1201,11 @@ export default function PracticeSession() {
                                                 </div>
                                             </div>
 
-                                            <div className="practice-canvas-tools mt-5 flex flex-wrap gap-2 rounded-xl border border-[#e7e9f2] bg-[#fafbff] p-2">
+                                            <div className="practice-canvas-tools mt-5 flex shrink-0 flex-wrap gap-2 rounded-xl border border-[#e7e9f2] bg-[#fafbff] p-2">
                                                 <button
+                                                    aria-pressed={
+                                                        tool === 'pen'
+                                                    }
                                                     className={`practice-canvas-tool practice-canvas-tool-pen h-9 rounded-lg px-3 text-xs font-semibold ${
                                                         tool === 'pen'
                                                             ? 'bg-[#713d78] text-white'
@@ -1111,6 +1219,9 @@ export default function PracticeSession() {
                                                     Pen
                                                 </button>
                                                 <button
+                                                    aria-pressed={
+                                                        tool === 'eraser'
+                                                    }
                                                     className={`practice-canvas-tool practice-canvas-tool-eraser h-9 rounded-lg px-3 text-xs font-semibold ${
                                                         tool === 'eraser'
                                                             ? 'bg-[#713d78] text-white'
@@ -1122,6 +1233,22 @@ export default function PracticeSession() {
                                                     type="button"
                                                 >
                                                     Eraser
+                                                </button>
+                                                <button
+                                                    aria-pressed={
+                                                        tool === 'scroll'
+                                                    }
+                                                    className={`practice-canvas-tool practice-canvas-tool-scroll h-9 rounded-lg px-3 text-xs font-semibold ${
+                                                        tool === 'scroll'
+                                                            ? 'bg-[#713d78] text-white'
+                                                            : 'border border-[#dce0ef] text-[#59618d]'
+                                                    }`}
+                                                    onClick={() =>
+                                                        setTool('scroll')
+                                                    }
+                                                    type="button"
+                                                >
+                                                    Scroll
                                                 </button>
                                                 <button
                                                     className="practice-canvas-undo-button h-9 rounded-lg border border-[#dce0ef] px-3 text-xs font-semibold text-[#59618d]"
@@ -1139,140 +1266,163 @@ export default function PracticeSession() {
                                                 </button>
                                             </div>
 
-                                            <canvas
-                                                aria-label="Working-out drawing canvas"
-                                                className="practice-working-canvas mt-4 h-72 w-full touch-none rounded-xl border border-[#dce0ef] bg-white shadow-inner"
-                                                height={360}
-                                                onPointerCancel={stopDrawing}
-                                                onPointerDown={startDrawing}
-                                                onPointerMove={draw}
-                                                onPointerUp={stopDrawing}
-                                                ref={canvasRef}
-                                                width={900}
-                                            />
-
-                                            <button
-                                                className="practice-ai-analyse practice-detailed-solution-button mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-                                                disabled={isAiAnalyzing}
-                                                onClick={analyseWorking}
-                                                type="button"
+                                         
+                                            <div
+                                                aria-describedby="working-paper-help"
+                                                aria-label="Scrollable rough paper"
+                                                className="practice-canvas-viewport mt-4 min-h-32 flex-1 overflow-y-auto overscroll-y-contain rounded-xl border border-[#dce0ef] bg-white shadow-inner"
+                                                onScroll={scrollWorkingPaper}
+                                                ref={canvasViewportRef}
+                                                role="region"
+                                                tabIndex={0}
                                             >
-                                                <Icon className="practice-ai-sparkle-icon h-5 w-5 shrink-0">
-                                                    <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-                                                    <path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z" />
-                                                </Icon>
-                                                {isAiAnalyzing
-                                                    ? 'Solving question...'
-                                                    : 'Check Your Answer With AI'}
-                                            </button>
-                                            <button
-                                                className="practice-ai-analyse practice-detailed-solution-button mt-4 h-12 w-full rounded-xl border border-[#7557e8] text-sm font-semibold text-[#7557e8] hover:bg-[#f3f1ff]"
-                                                onClick={() =>
-                                                    setAnalysis(
-                                                        currentQuestion.solution,
-                                                    )
-                                                }
-                                                type="button"
-                                            >
-                                                View Detailed Solution
-                                            </button>
+                                                <canvas
+                                                    aria-label="Working-out drawing canvas"
+                                                    className={`practice-working-canvas block h-auto w-full ${tool === 'scroll' ? 'cursor-grab touch-pan-y' : 'cursor-crosshair touch-none'}`}
+                                                    height={
+                                                        initialWorkingPaperHeight
+                                                    }
+                                                    onLostPointerCapture={
+                                                        stopDrawing
+                                                    }
+                                                    onPointerCancel={
+                                                        stopDrawing
+                                                    }
+                                                    onPointerDown={startDrawing}
+                                                    onPointerMove={draw}
+                                                    onPointerUp={stopDrawing}
+                                                    ref={canvasRef}
+                                                    width={workingPaperWidth}
+                                                />
+                                            </div>
 
-                                            {isAiAnalyzing && (
-                                                <div
-                                                    aria-live="polite"
-                                                    className="practice-ai-analysis-loading mt-4 flex items-center gap-3 rounded-2xl bg-[#f3f1ff] px-5 py-4 text-sm font-medium text-[#59618d]"
-                                                    role="status"
+                                            <div className="practice-working-actions max-h-[45%] shrink-0 overflow-y-auto">
+                                                <button
+                                                    className="practice-ai-analyse practice-detailed-solution-button mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                                                    disabled={isAiAnalyzing}
+                                                    onClick={analyseWorking}
+                                                    type="button"
                                                 >
-                                                    <span className="practice-ai-analysis-spinner h-5 w-5 animate-spin rounded-full border-2 border-[#d8d1ff] border-t-[#7557e8]" />
-                                                    AI is solving the question
-                                                    and preparing feedback...
-                                                </div>
-                                            )}
+                                                    <Icon className="practice-ai-sparkle-icon h-5 w-5 shrink-0">
+                                                        <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+                                                        <path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z" />
+                                                    </Icon>
+                                                    {isAiAnalyzing
+                                                        ? 'Solving question...'
+                                                        : 'Check Your Answer With AI'}
+                                                </button>
+                                                <button
+                                                    className="practice-ai-analyse practice-detailed-solution-button mt-4 h-12 w-full rounded-xl border border-[#7557e8] text-sm font-semibold text-[#7557e8] hover:bg-[#f3f1ff]"
+                                                    onClick={() =>
+                                                        setAnalysis(
+                                                            currentQuestion.solution,
+                                                        )
+                                                    }
+                                                    type="button"
+                                                >
+                                                    View Detailed Solution
+                                                </button>
 
-                                            {aiAnalysisError && (
-                                                <div
-                                                    aria-live="assertive"
-                                                    className="practice-ai-analysis-error mt-4 rounded-2xl bg-[#fff1f3] px-5 py-4 text-sm leading-6 text-[#dc4c64]"
-                                                    role="alert"
-                                                >
-                                                    {aiAnalysisError}
-                                                </div>
-                                            )}
-
-                                            {aiAnalysis && (
-                                                <div
-                                                    aria-live="polite"
-                                                    className="practice-ai-analysis-result mt-4 rounded-2xl border border-[#e1e4ef] bg-white px-5 py-4"
-                                                >
-                                                    <h3 className="practice-ai-analysis-title text-base font-bold text-[#168a55]">
-                                                        AI Answer
-                                                    </h3>
-                                                    <p className="practice-ai-correct-answer mt-3 rounded-xl bg-[#eefbf5] px-3 py-2 text-sm leading-6 text-[#168a55]">
-                                                        <strong>
-                                                            Correct answer:{' '}
-                                                            {
-                                                                aiAnalysis.answer_label
-                                                            }
-                                                        </strong>
-                                                        {': '}
-                                                        {aiAnalysis.answer_text}
-                                                    </p>
-                                                    <div className="practice-ai-solution-panel mt-3 rounded-xl bg-[#f5f6fa] px-4 py-3">
-                                                        <p className="text-sm font-bold text-[#30365f]">
-                                                            Solution
-                                                        </p>
-                                                        <p className="mt-1 text-sm leading-6 text-[#59618d]">
-                                                            {
-                                                                aiAnalysis.solution
-                                                            }
-                                                        </p>
-                                                        {aiAnalysis.steps
-                                                            .length > 0 && (
-                                                            <ol className="practice-ai-feedback-steps mt-3 list-inside list-decimal space-y-1 text-sm leading-6 text-[#59618d]">
-                                                                {aiAnalysis.steps.map(
-                                                                    (
-                                                                        step,
-                                                                        index,
-                                                                    ) => (
-                                                                        <li
-                                                                            className="practice-ai-feedback-step"
-                                                                            key={`${index}-${step}`}
-                                                                        >
-                                                                            {
-                                                                                step
-                                                                            }
-                                                                        </li>
-                                                                    ),
-                                                                )}
-                                                            </ol>
-                                                        )}
+                                                {isAiAnalyzing && (
+                                                    <div
+                                                        aria-live="polite"
+                                                        className="practice-ai-analysis-loading mt-4 flex items-center gap-3 rounded-2xl bg-[#f3f1ff] px-5 py-4 text-sm font-medium text-[#59618d]"
+                                                        role="status"
+                                                    >
+                                                        <span className="practice-ai-analysis-spinner h-5 w-5 animate-spin rounded-full border-2 border-[#d8d1ff] border-t-[#7557e8]" />
+                                                        AI is solving the
+                                                        question and preparing
+                                                        feedback...
                                                     </div>
-                                                    <div className="practice-ai-feedback-panel mt-4 rounded-xl bg-[#f3f1ff] px-4 py-3">
+                                                )}
+
+                                                {aiAnalysisError && (
+                                                    <div
+                                                        aria-live="assertive"
+                                                        className="practice-ai-analysis-error mt-4 rounded-2xl bg-[#fff1f3] px-5 py-4 text-sm leading-6 text-[#dc4c64]"
+                                                        role="alert"
+                                                    >
+                                                        {aiAnalysisError}
+                                                    </div>
+                                                )}
+
+                                                {aiAnalysis && (
+                                                    <div
+                                                        aria-live="polite"
+                                                        className="practice-ai-analysis-result mt-4 rounded-2xl border border-[#e1e4ef] bg-white px-5 py-4"
+                                                    >
+                                                        <h3 className="practice-ai-analysis-title text-base font-bold text-[#168a55]">
+                                                            AI Answer
+                                                        </h3>
+                                                        <p className="practice-ai-correct-answer mt-3 rounded-xl bg-[#eefbf5] px-3 py-2 text-sm leading-6 text-[#168a55]">
+                                                            <strong>
+                                                                Correct answer:{' '}
+                                                                {
+                                                                    aiAnalysis.answer_label
+                                                                }
+                                                            </strong>
+                                                            {': '}
+                                                            {
+                                                                aiAnalysis.answer_text
+                                                            }
+                                                        </p>
+                                                        <div className="practice-ai-solution-panel mt-3 rounded-xl bg-[#f5f6fa] px-4 py-3">
+                                                            <p className="text-sm font-bold text-[#30365f]">
+                                                                Solution
+                                                            </p>
+                                                            <p className="mt-1 text-sm leading-6 text-[#59618d]">
+                                                                {
+                                                                    aiAnalysis.solution
+                                                                }
+                                                            </p>
+                                                            {aiAnalysis.steps
+                                                                .length > 0 && (
+                                                                <ol className="practice-ai-feedback-steps mt-3 list-inside list-decimal space-y-1 text-sm leading-6 text-[#59618d]">
+                                                                    {aiAnalysis.steps.map(
+                                                                        (
+                                                                            step,
+                                                                            index,
+                                                                        ) => (
+                                                                            <li
+                                                                                className="practice-ai-feedback-step"
+                                                                                key={`${index}-${step}`}
+                                                                            >
+                                                                                {
+                                                                                    step
+                                                                                }
+                                                                            </li>
+                                                                        ),
+                                                                    )}
+                                                                </ol>
+                                                            )}
+                                                        </div>
+                                                        <div className="practice-ai-feedback-panel mt-4 rounded-xl bg-[#f3f1ff] px-4 py-3">
+                                                            <p className="practice-ai-feedback-title text-sm font-bold text-[#7557e8]">
+                                                                AI Feedback
+                                                            </p>
+                                                            <p className="practice-ai-feedback-description mt-1 text-sm leading-6 text-[#59618d]">
+                                                                {
+                                                                    aiAnalysis.feedback
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {analysis && (
+                                                    <div
+                                                        aria-live="polite"
+                                                        className="practice-ai-feedback mt-4 rounded-2xl bg-[#f3f1ff] px-5 py-4"
+                                                    >
                                                         <p className="practice-ai-feedback-title text-sm font-bold text-[#7557e8]">
-                                                            AI Feedback
+                                                            Detailed Solution
                                                         </p>
                                                         <p className="practice-ai-feedback-description mt-1 text-sm leading-6 text-[#59618d]">
-                                                            {
-                                                                aiAnalysis.feedback
-                                                            }
+                                                            {analysis}
                                                         </p>
                                                     </div>
-                                                </div>
-                                            )}
-
-                                            {analysis && (
-                                                <div
-                                                    aria-live="polite"
-                                                    className="practice-ai-feedback mt-4 rounded-2xl bg-[#f3f1ff] px-5 py-4"
-                                                >
-                                                    <p className="practice-ai-feedback-title text-sm font-bold text-[#7557e8]">
-                                                        Detailed Solution
-                                                    </p>
-                                                    <p className="practice-ai-feedback-description mt-1 text-sm leading-6 text-[#59618d]">
-                                                        {analysis}
-                                                    </p>
-                                                </div>
-                                            )}
+                                                )}
+                                            </div>
                                         </section>
                                     </>
                                 )}
