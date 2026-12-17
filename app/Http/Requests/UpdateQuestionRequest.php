@@ -19,6 +19,7 @@ class UpdateQuestionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->merge(['question_type' => $this->input('question_type', 'text')]);
         $options = $this->input('options');
 
         if (! is_array($options)) {
@@ -53,6 +54,11 @@ class UpdateQuestionRequest extends FormRequest
         $optionValues = is_array($options) ? array_values($options) : [];
         /** @var Question $question */
         $question = $this->route('question');
+        $removedIds = $this->input('removed_media_ids', []);
+        $needsQuestionImage = $this->input('question_type') === 'image'
+            && ! $this->hasFile('question_image')
+            && ! $question->media()->where('purpose', 'question')
+                ->whereNotIn('id', is_array($removedIds) ? $removedIds : [])->exists();
 
         return [
             'competition_id' => [
@@ -65,7 +71,10 @@ class UpdateQuestionRequest extends FormRequest
                 'integer',
                 'exists:categories,id,is_active,1',
             ],
-            'question' => ['required', 'string', 'max:5000'],
+            'question_type' => ['required', Rule::in(['text', 'image'])],
+            'question' => ['required_if:question_type,text', 'nullable', 'string', 'max:5000'],
+            'question_image' => [Rule::requiredIf($needsQuestionImage), 'prohibited_unless:question_type,image', 'nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
+            'solution_image' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
             'question_number' => ['nullable', 'string', 'max:255'],
             'removed_media_ids' => ['sometimes', 'array'],
             'removed_media_ids.*' => [
@@ -74,12 +83,12 @@ class UpdateQuestionRequest extends FormRequest
                 'distinct',
                 Rule::exists(QuestionMedia::class, 'id')->where('question_id', $question->id),
             ],
-            'options' => ['required', 'array:A,B,C,D,E', 'min:4', 'max:5'],
+            'options' => ['required', 'array:A,B,C,D,E', $this->input('question_type') === 'image' ? 'min:2' : 'min:4', 'max:5'],
             'options.*' => ['required', 'string', 'max:1000', 'distinct'],
-            'options.A' => ['required'],
-            'options.B' => ['required'],
-            'options.C' => ['required'],
-            'options.D' => ['required'],
+            'options.A' => ['required_if:question_type,text'],
+            'options.B' => ['required_if:question_type,text'],
+            'options.C' => ['required_if:question_type,text'],
+            'options.D' => ['required_if:question_type,text'],
             'correct_answer' => [
                 'required',
                 'string',

@@ -17,6 +17,7 @@ class StoreQuestionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->merge(['question_type' => $this->input('question_type', 'text')]);
         $options = $this->input('options');
 
         if (! is_array($options)) {
@@ -61,14 +62,17 @@ class StoreQuestionRequest extends FormRequest
                 'integer',
                 'exists:categories,id,is_active,1',
             ],
-            'question' => ['required', 'string', 'max:5000'],
+            'question_type' => ['required', Rule::in(['text', 'image'])],
+            'question' => ['required_if:question_type,text', 'nullable', 'string', 'max:5000'],
+            'question_image' => ['required_if:question_type,image', 'prohibited_unless:question_type,image', 'nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
+            'solution_image' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
             'question_number' => ['nullable', 'string', 'max:255'],
-            'options' => ['required', 'array:A,B,C,D,E', 'min:4', 'max:5'],
+            'options' => ['required', 'array:A,B,C,D,E', $this->input('question_type') === 'image' ? 'min:2' : 'min:4', 'max:5'],
             'options.*' => ['required', 'string', 'max:1000', 'distinct'],
-            'options.A' => ['required'],
-            'options.B' => ['required'],
-            'options.C' => ['required'],
-            'options.D' => ['required'],
+            'options.A' => ['required_if:question_type,text'],
+            'options.B' => ['required_if:question_type,text'],
+            'options.C' => ['required_if:question_type,text'],
+            'options.D' => ['required_if:question_type,text'],
             'correct_answer' => [
                 'required',
                 'string',

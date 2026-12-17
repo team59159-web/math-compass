@@ -27,13 +27,19 @@ class PracticeAiAnalysisController extends Controller
 
         $question = Question::query()
             ->where('status', 'published')
-            ->select(['id', 'question_text'])
+            ->select(['id', 'question_text', 'question_type'])
             ->with([
                 'answers' => fn (HasMany $query) => $query
                     ->select(['id', 'question_id', 'label', 'answer_text'])
                     ->orderBy('label'),
             ])
             ->findOrFail($request->integer('question_id'));
+
+        if ($question->question_type === 'image') {
+            return response()->json([
+                'message' => 'AI analysis is not enabled for image-based questions.',
+            ], 422);
+        }
 
         if ($question->answers->isEmpty()) {
             return response()->json([

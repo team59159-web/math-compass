@@ -9,6 +9,7 @@ use App\Models\Competition;
 use App\Models\Question;
 use App\Models\QuestionAnswer;
 use App\Models\QuestionMedia;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,7 @@ class QuestionController extends Controller
                     'competition_id',
                     'question_text',
                     'question_number',
+                    'question_type',
                     'status',
                     'correct_answer',
                     'solution',
@@ -62,6 +64,7 @@ class QuestionController extends Controller
                     'competition_id' => $question->competition_id,
                     'question' => $question->question_text,
                     'question_number' => $question->question_number,
+                    'question_type' => $question->question_type,
                     'category' => $question->category->name,
                     'competition' => $question->competition->name,
                     'status' => $question->status,
@@ -80,6 +83,7 @@ class QuestionController extends Controller
                         fn (QuestionMedia $media): array => [
                             'id' => $media->id,
                             'kind' => $media->kind,
+                            'purpose' => $media->purpose,
                             'original_name' => $media->original_name,
                             'url' => Storage::disk('public')->url($media->file_path),
                         ],
@@ -106,7 +110,8 @@ class QuestionController extends Controller
                 $question = Question::create([
                     'competition_id' => $validated['competition_id'],
                     'category_id' => $validated['category_id'],
-                    'question_text' => $validated['question'],
+                    'question_text' => $validated['question_type'] === 'image' ? '' : $validated['question'],
+                    'question_type' => $validated['question_type'],
                     'question_number' => $validated['question_number'] ?? null,
                     'correct_answer' => $validated['correct_answer'],
                     'solution' => $validated['solution'] ?? null,
@@ -142,6 +147,13 @@ class QuestionController extends Controller
                     $storedPaths,
                 );
 
+                foreach (['question', 'solution'] as $purpose) {
+                    $file = $request->file($purpose.'_image');
+                    if ($file instanceof UploadedFile) {
+                        $this->storeMediaFiles($question, [$file], 'image', $storedPaths, $purpose);
+                    }
+                }
+
                 return $question->load(['answers', 'media']);
             });
         } catch (Throwable $exception) {
@@ -173,10 +185,23 @@ class QuestionController extends Controller
             ): Question {
                 $validated = $request->validated();
 
+                $replacedPurposes = [];
+                foreach (['question', 'solution'] as $purpose) {
+                    if ($request->hasFile($purpose.'_image') || ($purpose === 'question' && $validated['question_type'] === 'text')) {
+                        $replacedPurposes[] = $purpose;
+                    }
+                }
+                $removedMedia = $question->media()->where(function (Builder $query) use ($validated, $replacedPurposes): void {
+                    $query->whereIn('id', $validated['removed_media_ids'] ?? [])
+                        ->orWhereIn('purpose', $replacedPurposes);
+                })->get();
+                $removedPaths = $removedMedia->pluck('file_path')->all();
+
                 $question->update([
                     'competition_id' => $validated['competition_id'],
                     'category_id' => $validated['category_id'],
-                    'question_text' => $validated['question'],
+                    'question_text' => $validated['question_type'] === 'image' ? '' : $validated['question'],
+                    'question_type' => $validated['question_type'],
                     'question_number' => $validated['question_number'] ?? null,
                     'correct_answer' => $validated['correct_answer'],
                     'solution' => $validated['solution'] ?? null,
@@ -214,10 +239,12 @@ class QuestionController extends Controller
                     $storedPaths,
                 );
 
-                $removedMedia = $question->media()
-                    ->whereIn('id', $validated['removed_media_ids'] ?? [])
-                    ->get();
-                $removedPaths = $removedMedia->pluck('file_path')->all();
+                foreach (['question', 'solution'] as $purpose) {
+                    $file = $request->file($purpose.'_image');
+                    if ($file instanceof UploadedFile) {
+                        $this->storeMediaFiles($question, [$file], 'image', $storedPaths, $purpose);
+                    }
+                }
                 $question->media()->whereIn('id', $removedMedia->modelKeys())->delete();
 
                 return $question->load(['answers', 'media']);
@@ -256,6 +283,7 @@ class QuestionController extends Controller
         array $files,
         string $kind,
         array &$storedPaths,
+        ?string $purpose = null,
     ): void {
         foreach ($files as $file) {
             $path = $file->store("questions/{$question->id}", 'public');
@@ -276,6 +304,7 @@ class QuestionController extends Controller
             QuestionMedia::create([
                 'question_id' => $question->id,
                 'kind' => $kind,
+                'purpose' => $purpose,
                 'file_path' => $path,
                 'original_name' => $file->getClientOriginalName(),
                 'mime_type' => $mimeType,
@@ -295,6 +324,7 @@ class QuestionController extends Controller
             'category_id' => $question->category_id,
             'question' => $question->question_text,
             'question_number' => $question->question_number,
+            'question_type' => $question->question_type,
             'correct_answer' => $question->correct_answer,
             'solution' => $question->solution,
             'year' => $question->year,
@@ -308,6 +338,7 @@ class QuestionController extends Controller
             'media' => $question->media->map(fn (QuestionMedia $media) => [
                 'id' => $media->id,
                 'kind' => $media->kind,
+                'purpose' => $media->purpose,
                 'original_name' => $media->original_name,
                 'mime_type' => $media->mime_type,
                 'file_size' => $media->file_size,

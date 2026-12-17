@@ -14,6 +14,7 @@ import {
     update as updateQuestion,
 } from '@/actions/App/Http/Controllers/QuestionController';
 import AdminSidebar from './AdminSidebar';
+import { destroy as destroyQuestionMedia } from '@/actions/App/Http/Controllers/QuestionMediaController';
 import AdminTopbar from './AdminTopbar';
 
 type IconProps = {
@@ -160,7 +161,10 @@ function SelectedImagePreview({
 }
 
 type QuestionForm = {
-    removed_media_ids: number[];
+    question_type: 'text' | 'image';
+    available_options: Array<'A' | 'B' | 'C' | 'D' | 'E'>;
+    question_image: File | null;
+    solution_image: File | null;
     question_number: string;
     competition_id: string;
     category_id: string;
@@ -178,11 +182,11 @@ type QuestionForm = {
     year: string;
     difficulty: 'easy' | 'medium' | 'hard';
     status: 'draft' | 'published' | 'unpublished';
-    images: File[];
     pdfs: File[];
 };
 
 type QuestionRow = {
+    question_type: 'text' | 'image';
     question_number: string | null;
     id: number;
     category_id: number;
@@ -202,6 +206,7 @@ type QuestionRow = {
     media: Array<{
         id: number;
         kind: 'image' | 'pdf';
+        purpose: 'question' | 'solution' | null;
         original_name: string;
         url: string;
     }>;
@@ -210,7 +215,10 @@ type QuestionRow = {
 type QuestionStatus = 'all' | 'published' | 'draft' | 'unpublished';
 
 const initialQuestionForm: QuestionForm = {
-    removed_media_ids: [],
+    question_type: 'text',
+    available_options: ['A', 'B', 'C', 'D', 'E'],
+    question_image: null,
+    solution_image: null,
     question_number: '',
     competition_id: '',
     category_id: '',
@@ -227,7 +235,6 @@ const initialQuestionForm: QuestionForm = {
     year: '',
     difficulty: 'easy',
     status: 'draft',
-    images: [],
     pdfs: [],
 };
 
@@ -241,6 +248,9 @@ export default function AdminControls() {
     const [processing, setProcessing] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+    const [deletedMediaIds, setDeletedMediaIds] = useState<number[]>([]);
+    const [deletingMediaId, setDeletingMediaId] = useState<number | null>(null);
+    const [mediaRemovalMessage, setMediaRemovalMessage] = useState('');
     const [deletingQuestionId, setDeletingQuestionId] = useState<number | null>(
         null,
     );
@@ -281,12 +291,19 @@ export default function AdminControls() {
         editingQuestionId === null
             ? undefined
             : questions.find((question) => question.id === editingQuestionId);
+    const existingMedia =
+        editingQuestion?.media.filter(
+            (media) => !deletedMediaIds.includes(media.id),
+        ) ?? [];
     const normalizedSearch = searchQuery.trim().toLowerCase();
     const visibleQuestions = normalizedSearch
         ? statusQuestions.filter((question) =>
-              [question.question, question.category, question.competition].some(
-                  (value) => value.toLowerCase().includes(normalizedSearch),
-              ),
+              [
+                  question.question,
+                  question.question_number ?? '',
+                  question.category,
+                  question.competition,
+              ].some((value) => value.toLowerCase().includes(normalizedSearch)),
           )
         : statusQuestions;
     const emptyMessage = normalizedSearch
@@ -298,6 +315,8 @@ export default function AdminControls() {
         status.charAt(0).toUpperCase() + status.slice(1);
 
     const openAddQuestion = () => {
+        setDeletedMediaIds([]);
+        setMediaRemovalMessage('');
         setSuccessMessage('');
         setEditingQuestionId(null);
         setQuestionForm(initialQuestionForm);
@@ -306,6 +325,8 @@ export default function AdminControls() {
     };
 
     const openEditQuestion = (question: QuestionRow) => {
+        setDeletedMediaIds([]);
+        setMediaRemovalMessage('');
         setSuccessMessage('');
         const options = {
             A: '',
@@ -321,7 +342,10 @@ export default function AdminControls() {
 
         setEditingQuestionId(question.id);
         setQuestionForm({
-            removed_media_ids: [],
+            question_type: question.question_type,
+            available_options: question.answers.map((answer) => answer.label),
+            question_image: null,
+            solution_image: null,
             question_number: question.question_number ?? '',
             competition_id: String(question.competition_id),
             category_id: String(question.category_id),
@@ -335,7 +359,6 @@ export default function AdminControls() {
             year: question.year === null ? '' : String(question.year),
             difficulty: question.difficulty ?? 'easy',
             status: question.status,
-            images: [],
             pdfs: [],
         });
         setSubmitError('');
@@ -343,6 +366,9 @@ export default function AdminControls() {
     };
 
     const closeQuestionModal = () => {
+        if (deletingMediaId !== null) {
+            return;
+        }
         setIsQuestionModalOpen(false);
         setEditingQuestionId(null);
         setQuestionForm(initialQuestionForm);
@@ -351,6 +377,9 @@ export default function AdminControls() {
 
     const handleQuestionSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (processing || deletingMediaId !== null) {
+            return;
+        }
         setProcessing(true);
         setSubmitError('');
 
@@ -359,11 +388,22 @@ export default function AdminControls() {
         formData.append('category_id', questionForm.category_id);
         formData.append('question', questionForm.question);
         formData.append('question_number', questionForm.question_number);
-        formData.append('options[A]', questionForm.options.A);
-        formData.append('options[B]', questionForm.options.B);
-        formData.append('options[C]', questionForm.options.C);
-        formData.append('options[D]', questionForm.options.D);
-        formData.append('options[E]', questionForm.options.E);
+        formData.append('question_type', questionForm.question_type);
+        if (questionForm.question_type === 'image') {
+            questionForm.available_options.forEach((label) =>
+                formData.append(`options[${label}]`, label),
+            );
+            if (questionForm.question_image) {
+                formData.append('question_image', questionForm.question_image);
+            }
+        } else {
+            Object.entries(questionForm.options).forEach(([label, value]) =>
+                formData.append(`options[${label}]`, value),
+            );
+        }
+        if (questionForm.solution_image) {
+            formData.append('solution_image', questionForm.solution_image);
+        }
         formData.append('correct_answer', questionForm.correct_answer);
         formData.append('solution', questionForm.solution);
         formData.append('year', questionForm.year);
@@ -372,14 +412,8 @@ export default function AdminControls() {
 
         if (editingQuestionId !== null) {
             formData.append('_method', 'PUT');
-            questionForm.removed_media_ids.forEach((id) =>
-                formData.append('removed_media_ids[]', String(id)),
-            );
         }
 
-        questionForm.images.forEach((image) =>
-            formData.append('images[]', image),
-        );
         questionForm.pdfs.forEach((pdf) => formData.append('pdfs[]', pdf));
 
         try {
@@ -393,7 +427,9 @@ export default function AdminControls() {
             }
             router.reload({ only: ['questions', 'questionCounts'] });
             const uploadedFileCount =
-                questionForm.images.length + questionForm.pdfs.length;
+                questionForm.pdfs.length +
+                Number(questionForm.question_image !== null) +
+                Number(questionForm.solution_image !== null);
             setSuccessMessage(
                 uploadedFileCount > 0
                     ? `Question saved successfully. ${uploadedFileCount} file${uploadedFileCount === 1 ? '' : 's'} uploaded successfully.`
@@ -403,7 +439,13 @@ export default function AdminControls() {
         } catch (error) {
             if (axios.isAxiosError(error) && error.response?.status === 422) {
                 setSubmitError(
-                    'Please check the question fields and upload formats.',
+                    Object.values(error.response.data.errors ?? {})
+                        .flat()
+                        .find(
+                            (message): message is string =>
+                                typeof message === 'string',
+                        ) ??
+                        'Please check the question fields and upload formats.',
                 );
             } else {
                 setSubmitError(
@@ -412,6 +454,48 @@ export default function AdminControls() {
             }
         } finally {
             setProcessing(false);
+        }
+    };
+
+    const handleRemoveMedia = async (media: QuestionRow['media'][number]) => {
+        if (
+            editingQuestionId === null ||
+            deletingMediaId !== null ||
+            processing
+        ) {
+            return;
+        }
+
+        setDeletingMediaId(media.id);
+        setSubmitError('');
+        setMediaRemovalMessage('');
+
+        try {
+            const response = await axios.delete<{
+                question_status: QuestionForm['status'];
+            }>(
+                destroyQuestionMedia.url({
+                    question: editingQuestionId,
+                    media: media.id,
+                }),
+            );
+            setDeletedMediaIds((current) => [...current, media.id]);
+            if (
+                media.purpose === 'question' &&
+                response.data.question_status === 'draft'
+            ) {
+                setQuestionForm((current) => ({ ...current, status: 'draft' }));
+            }
+            setMediaRemovalMessage(
+                media.purpose === 'question'
+                    ? 'Question image removed. Upload a replacement before saving. The question is now a draft.'
+                    : 'File removed successfully.',
+            );
+            router.reload({ only: ['questions', 'questionCounts'] });
+        } catch {
+            setSubmitError('Unable to remove this file. Please try again.');
+        } finally {
+            setDeletingMediaId(null);
         }
     };
 
@@ -554,7 +638,9 @@ export default function AdminControls() {
                                                     {question.id}
                                                 </td>
                                                 <td className="question-text px-5 py-4 font-medium text-[#211B2D]">
-                                                    {question.question}
+                                                    {question.question ||
+                                                        question.question_number ||
+                                                        'Image Based Question'}
                                                 </td>
                                                 <td className="question-category px-5 py-4 text-[#625964]">
                                                     {question.category}
@@ -826,32 +912,145 @@ export default function AdminControls() {
                                             value={questionForm.question_number}
                                         />
                                     </div>
-                                    <div className="field-group question-field space-y-2 sm:col-span-2">
-                                        <FieldLabel required>
-                                            Question
-                                        </FieldLabel>
-                                        <textarea
-                                            className="question-textarea min-h-32 w-full resize-y rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-3 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
-                                            onChange={(event) =>
-                                                setQuestionForm((current) => ({
-                                                    ...current,
-                                                    question:
-                                                        event.target.value,
-                                                }))
-                                            }
-                                            placeholder="Enter the question"
-                                            required
-                                            value={questionForm.question}
-                                        />
-                                    </div>
+                                    <fieldset className="question-type-field space-y-3 sm:col-span-2">
+                                        <legend className="text-sm font-semibold text-[#211B2D]">
+                                            Question Type *
+                                        </legend>
+                                        <div className="flex flex-wrap gap-5">
+                                            {(['text', 'image'] as const).map(
+                                                (type) => (
+                                                    <label
+                                                        className="flex cursor-pointer items-center gap-2 text-sm text-[#625964]"
+                                                        key={type}
+                                                    >
+                                                        <input
+                                                            checked={
+                                                                questionForm.question_type ===
+                                                                type
+                                                            }
+                                                            className="h-4 w-4 accent-[#713D78]"
+                                                            onChange={() =>
+                                                                setQuestionForm(
+                                                                    (current) =>
+                                                                        current.question_type ===
+                                                                        type
+                                                                            ? current
+                                                                            : {
+                                                                                  ...current,
+                                                                                  question_type:
+                                                                                      type,
+                                                                                  question_image:
+                                                                                      null,
+                                                                                  correct_answer:
+                                                                                      '',
+                                                                              },
+                                                                )
+                                                            }
+                                                            type="checkbox"
+                                                        />
+                                                        {type === 'text'
+                                                            ? 'Text Based'
+                                                            : 'Image Based'}
+                                                    </label>
+                                                ),
+                                            )}
+                                        </div>
+                                    </fieldset>
+                                    {questionForm.question_type === 'image' ? (
+                                        <div className="question-image-field space-y-3 sm:col-span-2">
+                                            <FieldLabel required>
+                                                Upload Question Image
+                                            </FieldLabel>
+                                            <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E3D7E4] bg-[#F6F0F6] p-5 text-center text-sm text-[#713D78]">
+                                                Upload question with answer
+                                                options
+                                                <span className="mt-1 text-xs text-[#807383]">
+                                                    PNG, JPG, WEBP · Up to 5 MB
+                                                </span>
+                                                <input
+                                                    accept="image/png,image/jpeg,image/webp"
+                                                    className="mt-3 block w-full text-xs"
+                                                    key={
+                                                        questionForm
+                                                            .question_image
+                                                            ?.name ??
+                                                        'question-image'
+                                                    }
+                                                    disabled={processing}
+                                                    onChange={(event) =>
+                                                        setQuestionForm(
+                                                            (current) => ({
+                                                                ...current,
+                                                                question_image:
+                                                                    event.target
+                                                                        .files?.[0] ??
+                                                                    null,
+                                                            }),
+                                                        )
+                                                    }
+                                                    required={
+                                                        !questionForm.question_image &&
+                                                        !editingQuestion?.media.some(
+                                                            (media) =>
+                                                                media.purpose ===
+                                                                    'question' &&
+                                                                !deletedMediaIds.includes(
+                                                                    media.id,
+                                                                ),
+                                                        )
+                                                    }
+                                                    type="file"
+                                                />
+                                            </label>
+                                            {questionForm.question_image && (
+                                                <SelectedImagePreview
+                                                    disabled={processing}
+                                                    file={
+                                                        questionForm.question_image
+                                                    }
+                                                    onRemove={() =>
+                                                        setQuestionForm(
+                                                            (current) => ({
+                                                                ...current,
+                                                                question_image:
+                                                                    null,
+                                                            }),
+                                                        )
+                                                    }
+                                                />
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="field-group question-field space-y-2 sm:col-span-2">
+                                            <FieldLabel required>
+                                                Question
+                                            </FieldLabel>
+                                            <textarea
+                                                className="question-textarea min-h-32 w-full resize-y rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-3 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
+                                                onChange={(event) =>
+                                                    setQuestionForm(
+                                                        (current) => ({
+                                                            ...current,
+                                                            question:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="Enter the question"
+                                                required
+                                                value={questionForm.question}
+                                            />
+                                        </div>
+                                    )}
                                     {editingQuestionId !== null && (
                                         <div className="existing-question-media space-y-2 sm:col-span-2">
                                             <FieldLabel>
                                                 Uploaded Files
                                             </FieldLabel>
-                                            {editingQuestion?.media.length ? (
+                                            {existingMedia.length ? (
                                                 <div className="grid gap-3 sm:grid-cols-2">
-                                                    {editingQuestion.media.map(
+                                                    {existingMedia.map(
                                                         (media) => (
                                                             <div
                                                                 className="space-y-2"
@@ -896,58 +1095,25 @@ export default function AdminControls() {
                                                                     </span>
                                                                 </a>
                                                                 <button
-                                                                    aria-label={`${questionForm.removed_media_ids.includes(media.id) ? 'Keep' : 'Remove'} ${media.original_name}`}
+                                                                    aria-label={`Remove ${media.original_name}`}
                                                                     className="rounded-lg border border-[#f2dfe5] px-3 py-2 text-xs font-medium text-red-700 disabled:opacity-50"
                                                                     disabled={
-                                                                        processing
+                                                                        processing ||
+                                                                        deletingMediaId !==
+                                                                            null
                                                                     }
                                                                     onClick={() =>
-                                                                        setQuestionForm(
-                                                                            (
-                                                                                current,
-                                                                            ) => ({
-                                                                                ...current,
-                                                                                removed_media_ids:
-                                                                                    current.removed_media_ids.includes(
-                                                                                        media.id,
-                                                                                    )
-                                                                                        ? current.removed_media_ids.filter(
-                                                                                              (
-                                                                                                  id,
-                                                                                              ) =>
-                                                                                                  id !==
-                                                                                                  media.id,
-                                                                                          )
-                                                                                        : [
-                                                                                              ...current.removed_media_ids,
-                                                                                              media.id,
-                                                                                          ],
-                                                                            }),
+                                                                        handleRemoveMedia(
+                                                                            media,
                                                                         )
                                                                     }
                                                                     type="button"
                                                                 >
-                                                                    {questionForm.removed_media_ids.includes(
-                                                                        media.id,
-                                                                    )
-                                                                        ? 'Undo Remove'
+                                                                    {deletingMediaId ===
+                                                                    media.id
+                                                                        ? 'Removing...'
                                                                         : 'Remove'}
                                                                 </button>
-                                                                {questionForm.removed_media_ids.includes(
-                                                                    media.id,
-                                                                ) && (
-                                                                    <p
-                                                                        className="text-xs text-red-700"
-                                                                        role="status"
-                                                                    >
-                                                                        This
-                                                                        file
-                                                                        will be
-                                                                        removed
-                                                                        when you
-                                                                        save.
-                                                                    </p>
-                                                                )}
                                                             </div>
                                                         ),
                                                     )}
@@ -960,93 +1126,6 @@ export default function AdminControls() {
                                             )}
                                         </div>
                                     )}
-                                    <div className="field-group image-upload-field space-y-2 sm:col-span-2">
-                                        <FieldLabel>
-                                            Question Image / Diagram
-                                        </FieldLabel>
-                                        <label className="image-upload-area flex min-h-28 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#E3D7E4] bg-[#F6F0F6] px-5 text-center transition hover:border-[#713D78]">
-                                            <div className="image-upload-content">
-                                                <Icon className="upload-icon mx-auto h-7 w-7 text-[#713D78]">
-                                                    <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
-                                                </Icon>
-                                                <p className="upload-text mt-2 text-sm font-medium text-[#625964]">
-                                                    {questionForm.images
-                                                        .length > 0
-                                                        ? `${questionForm.images.length} image${questionForm.images.length === 1 ? '' : 's'} selected`
-                                                        : 'Click to select image or diagram'}
-                                                </p>
-                                                <p className="upload-format mt-1 text-xs text-[#807383]">
-                                                    PNG, JPG or SVG
-                                                </p>
-                                            </div>
-                                            <input
-                                                accept="image/png,image/jpeg,image/svg+xml"
-                                                className="image-upload-input hidden"
-                                                disabled={processing}
-                                                multiple
-                                                onChange={(event) => {
-                                                    setQuestionForm(
-                                                        (current) => ({
-                                                            ...current,
-                                                            images: Array.from(
-                                                                event.target
-                                                                    .files ??
-                                                                    [],
-                                                            ),
-                                                        }),
-                                                    );
-                                                    event.target.value = '';
-                                                }}
-                                                type="file"
-                                            />
-                                        </label>
-                                        {questionForm.images.length > 0 && (
-                                            <div className="selected-images space-y-3">
-                                                <p
-                                                    aria-live="polite"
-                                                    className="text-xs font-medium text-[#713D78]"
-                                                    role="status"
-                                                >
-                                                    {questionForm.images.length}{' '}
-                                                    image
-                                                    {questionForm.images
-                                                        .length === 1
-                                                        ? ''
-                                                        : 's'}{' '}
-                                                    ready. Click Save to upload.
-                                                </p>
-                                                <div className="grid gap-3 sm:grid-cols-2">
-                                                    {questionForm.images.map(
-                                                        (file, index) => (
-                                                            <SelectedImagePreview
-                                                                disabled={
-                                                                    processing
-                                                                }
-                                                                file={file}
-                                                                key={`${file.name}-${file.lastModified}-${index}`}
-                                                                onRemove={() =>
-                                                                    setQuestionForm(
-                                                                        (
-                                                                            current,
-                                                                        ) => ({
-                                                                            ...current,
-                                                                            images: current.images.filter(
-                                                                                (
-                                                                                    image,
-                                                                                ) =>
-                                                                                    image !==
-                                                                                    file,
-                                                                            ),
-                                                                        }),
-                                                                    )
-                                                                }
-                                                            />
-                                                        ),
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
                                     <div className="field-group pdf-upload-field space-y-2 sm:col-span-2">
                                         <FieldLabel>Related PDF</FieldLabel>
                                         <input
@@ -1078,76 +1157,193 @@ export default function AdminControls() {
                                     </h3>
                                 </div>
                                 <div className="answer-options-grid ui-content-gap grid sm:grid-cols-2">
-                                    {(['A', 'B', 'C', 'D', 'E'] as const).map(
-                                        (option) => (
-                                            <div
-                                                className="field-group option-field space-y-2"
-                                                key={option}
-                                            >
-                                                <FieldLabel>
-                                                    Option {option}
-                                                    {option === 'E'
-                                                        ? ' (optional)'
-                                                        : ''}
+                                    {questionForm.question_type === 'image' ? (
+                                        <>
+                                            <fieldset className="space-y-3 sm:col-span-2">
+                                                <legend className="text-sm font-semibold text-[#211B2D]">
+                                                    Available Options *
+                                                </legend>
+                                                <div className="flex flex-wrap gap-4">
+                                                    {(
+                                                        [
+                                                            'A',
+                                                            'B',
+                                                            'C',
+                                                            'D',
+                                                            'E',
+                                                        ] as const
+                                                    ).map((label) => (
+                                                        <label
+                                                            className="flex cursor-pointer items-center gap-2 text-sm text-[#625964]"
+                                                            key={label}
+                                                        >
+                                                            <input
+                                                                checked={questionForm.available_options.includes(
+                                                                    label,
+                                                                )}
+                                                                className="h-4 w-4 accent-[#713D78]"
+                                                                onChange={() =>
+                                                                    setQuestionForm(
+                                                                        (
+                                                                            current,
+                                                                        ) => ({
+                                                                            ...current,
+                                                                            available_options:
+                                                                                current.available_options.includes(
+                                                                                    label,
+                                                                                )
+                                                                                    ? current.available_options.filter(
+                                                                                          (
+                                                                                              option,
+                                                                                          ) =>
+                                                                                              option !==
+                                                                                              label,
+                                                                                      )
+                                                                                    : [
+                                                                                          ...current.available_options,
+                                                                                          label,
+                                                                                      ].sort(),
+                                                                            correct_answer:
+                                                                                current.correct_answer ===
+                                                                                label
+                                                                                    ? ''
+                                                                                    : current.correct_answer,
+                                                                        }),
+                                                                    )
+                                                                }
+                                                                type="checkbox"
+                                                            />
+                                                            {label}
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                                <p className="text-xs text-[#807383]">
+                                                    Choose at least two options
+                                                    shown in the question image.
+                                                </p>
+                                            </fieldset>
+                                            <div className="space-y-2 sm:col-span-2">
+                                                <FieldLabel required>
+                                                    Correct Answer Option
                                                 </FieldLabel>
-                                                <Input
+                                                <Select
                                                     onChange={(event) =>
                                                         setQuestionForm(
                                                             (current) => ({
                                                                 ...current,
-                                                                options: {
-                                                                    ...current.options,
-                                                                    [option]:
-                                                                        event
-                                                                            .target
-                                                                            .value,
-                                                                },
+                                                                correct_answer:
+                                                                    event.target
+                                                                        .value,
                                                             }),
                                                         )
                                                     }
-                                                    placeholder={`Enter option ${option.toLowerCase()}`}
-                                                    required={option !== 'E'}
+                                                    required
                                                     value={
-                                                        questionForm.options[
-                                                            option
-                                                        ]
+                                                        questionForm.correct_answer
+                                                    }
+                                                >
+                                                    <option value="">
+                                                        Choose the correct
+                                                        option
+                                                    </option>
+                                                    {questionForm.available_options.map(
+                                                        (label) => (
+                                                            <option
+                                                                key={label}
+                                                                value={label}
+                                                            >
+                                                                Option {label}
+                                                            </option>
+                                                        ),
+                                                    )}
+                                                </Select>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            {(
+                                                [
+                                                    'A',
+                                                    'B',
+                                                    'C',
+                                                    'D',
+                                                    'E',
+                                                ] as const
+                                            ).map((option) => (
+                                                <div
+                                                    className="field-group option-field space-y-2"
+                                                    key={option}
+                                                >
+                                                    <FieldLabel>
+                                                        Option {option}
+                                                        {option === 'E'
+                                                            ? ' (optional)'
+                                                            : ''}
+                                                    </FieldLabel>
+                                                    <Input
+                                                        onChange={(event) =>
+                                                            setQuestionForm(
+                                                                (current) => ({
+                                                                    ...current,
+                                                                    options: {
+                                                                        ...current.options,
+                                                                        [option]:
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                    },
+                                                                }),
+                                                            )
+                                                        }
+                                                        placeholder={`Enter option ${option.toLowerCase()}`}
+                                                        required={
+                                                            option !== 'E'
+                                                        }
+                                                        value={
+                                                            questionForm
+                                                                .options[option]
+                                                        }
+                                                    />
+                                                </div>
+                                            ))}
+                                            <div className="field-group answer-field space-y-2 sm:col-span-2">
+                                                <FieldLabel required>
+                                                    Correct Answer Option
+                                                </FieldLabel>
+                                                <Input
+                                                    maxLength={1}
+                                                    pattern="[A-Ea-e]"
+                                                    onChange={(event) =>
+                                                        setQuestionForm(
+                                                            (current) => ({
+                                                                ...current,
+                                                                correct_answer:
+                                                                    event.target.value.toUpperCase(),
+                                                            }),
+                                                        )
+                                                    }
+                                                    placeholder="Enter A, B, C, D or E"
+                                                    required
+                                                    value={
+                                                        questionForm.correct_answer
                                                     }
                                                 />
+                                                {questionForm.correct_answer && (
+                                                    <p className="text-sm text-[#625964]">
+                                                        Selected answer:{' '}
+                                                        {Object.entries(
+                                                            questionForm.options,
+                                                        ).find(
+                                                            ([label]) =>
+                                                                label ===
+                                                                questionForm.correct_answer,
+                                                        )?.[1] ||
+                                                            'Enter a value for the selected option.'}
+                                                    </p>
+                                                )}
                                             </div>
-                                        ),
+                                        </>
                                     )}
-                                    <div className="field-group answer-field space-y-2 sm:col-span-2">
-                                        <FieldLabel required>
-                                            Correct Answer Option
-                                        </FieldLabel>
-                                        <Input
-                                            maxLength={1}
-                                            pattern="[A-Ea-e]"
-                                            onChange={(event) =>
-                                                setQuestionForm((current) => ({
-                                                    ...current,
-                                                    correct_answer:
-                                                        event.target.value.toUpperCase(),
-                                                }))
-                                            }
-                                            placeholder="Enter A, B, C, D or E"
-                                            required
-                                            value={questionForm.correct_answer}
-                                        />
-                                        {questionForm.correct_answer && (
-                                            <p className="text-sm text-[#625964]">
-                                                Selected answer:{' '}
-                                                {Object.entries(
-                                                    questionForm.options,
-                                                ).find(
-                                                    ([label]) =>
-                                                        label ===
-                                                        questionForm.correct_answer,
-                                                )?.[1] ||
-                                                    'Enter a value for the selected option.'}
-                                            </p>
-                                        )}
-                                    </div>
                                 </div>
                             </section>
 
@@ -1171,6 +1367,41 @@ export default function AdminControls() {
                                     placeholder="Write the detailed solution..."
                                     value={questionForm.solution}
                                 />
+                                <div className="solution-image-field mt-4 space-y-3">
+                                    <FieldLabel>
+                                        Solution Image (Optional)
+                                    </FieldLabel>
+                                    <input
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="block w-full rounded-xl border border-dashed border-[#E3D7E4] p-4 text-sm text-[#625964]"
+                                        disabled={processing}
+                                        key={
+                                            questionForm.solution_image?.name ??
+                                            'solution-image'
+                                        }
+                                        onChange={(event) =>
+                                            setQuestionForm((current) => ({
+                                                ...current,
+                                                solution_image:
+                                                    event.target.files?.[0] ??
+                                                    null,
+                                            }))
+                                        }
+                                        type="file"
+                                    />
+                                    {questionForm.solution_image && (
+                                        <SelectedImagePreview
+                                            disabled={processing}
+                                            file={questionForm.solution_image}
+                                            onRemove={() =>
+                                                setQuestionForm((current) => ({
+                                                    ...current,
+                                                    solution_image: null,
+                                                }))
+                                            }
+                                        />
+                                    )}
+                                </div>
                             </section>
 
                             <section className="publishing-section">
@@ -1225,6 +1456,15 @@ export default function AdminControls() {
                                 </div>
                             </section>
 
+                            {mediaRemovalMessage && (
+                                <p
+                                    aria-live="polite"
+                                    className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800"
+                                    role="status"
+                                >
+                                    {mediaRemovalMessage}
+                                </p>
+                            )}
                             {submitError && (
                                 <p
                                     aria-live="polite"
@@ -1244,11 +1484,20 @@ export default function AdminControls() {
                                 </button>
                                 <button
                                     className="save-button ui-button h-11 rounded-xl bg-[#713D78] px-7 text-white shadow-lg shadow-[#713D78]/20"
-                                    disabled={processing}
+                                    disabled={
+                                        processing || deletingMediaId !== null
+                                    }
                                     type="submit"
                                 >
                                     {processing
-                                        ? questionForm.images.length +
+                                        ? Number(
+                                              questionForm.question_image !==
+                                                  null,
+                                          ) +
+                                              Number(
+                                                  questionForm.solution_image !==
+                                                      null,
+                                              ) +
                                               questionForm.pdfs.length >
                                           0
                                             ? 'Uploading and saving...'

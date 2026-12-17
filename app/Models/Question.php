@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'competition_id',
     'category_id',
     'question_number',
+    'question_type',
     'question_text',
     'correct_answer',
     'solution',

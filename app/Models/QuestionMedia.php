@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'question_id',
     'kind',
+    'purpose',
     'file_path',
     'original_name',
     'mime_type',

@@ -15,6 +15,7 @@ declare module '@inertiajs/core' {
             competitions: Array<{ id: number; name: string }>;
             categories: Array<{ id: number; name: string }>;
             questions?: Array<{
+                question_type: 'text' | 'image';
                 question_number: string | null;
                 id: number;
                 category_id: number;
@@ -34,6 +35,7 @@ declare module '@inertiajs/core' {
                 media: Array<{
                     id: number;
                     kind: 'image' | 'pdf';
+                    purpose: 'question' | 'solution' | null;
                     original_name: string;
                     url: string;
                 }>;

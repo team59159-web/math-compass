@@ -22,6 +22,7 @@ const workingPaperExtension = 900;
 const drawingHistoryByteLimit = 32 * 1024 * 1024;
 
 type QuestionMedia = {
+    purpose: 'question' | 'solution' | null;
     id: number;
     kind: 'image' | 'pdf';
     original_name: string;
@@ -29,6 +30,7 @@ type QuestionMedia = {
 };
 
 type Question = {
+    question_type: 'text' | 'image';
     question_number: string | null;
     id: number;
     question: string;
@@ -250,7 +252,12 @@ export default function PracticeSession() {
     const pdfMedia =
         currentQuestion?.media.filter((media) => media.kind === 'pdf') ?? [];
     const imageMedia =
-        currentQuestion?.media.filter((media) => media.kind === 'image') ?? [];
+        currentQuestion?.media.filter(
+            (media) => media.kind === 'image' && media.purpose !== 'question',
+        ) ?? [];
+    const questionImage = currentQuestion?.media.find(
+        (media) => media.purpose === 'question',
+    );
     const competitionName =
         practiceCompetitions.find((item) => item.id.toString() === competition)
             ?.name ?? '';
@@ -1066,9 +1073,32 @@ export default function PracticeSession() {
                                                 </p>
                                             )}
 
-                                            <h2 className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl">
-                                                {currentQuestion.question}
-                                            </h2>
+                                            {currentQuestion.question_type ===
+                                                'image' && questionImage ? (
+                                                <button
+                                                    aria-label="Enlarge question image"
+                                                    className="mt-6 block w-full rounded-xl border border-[#dce0ef] p-2"
+                                                    onClick={() => {
+                                                        setSelectedImage(
+                                                            questionImage,
+                                                        );
+                                                        setImageLoadError(
+                                                            false,
+                                                        );
+                                                    }}
+                                                    type="button"
+                                                >
+                                                    <img
+                                                        alt="Question with answer options"
+                                                        className="h-auto w-full rounded-lg object-contain"
+                                                        src={questionImage.url}
+                                                    />
+                                                </button>
+                                            ) : (
+                                                <h2 className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl">
+                                                    {currentQuestion.question}
+                                                </h2>
+                                            )}
 
                                             <div className="practice-answer-options mt-7 flex flex-col gap-3">
                                                 {currentQuestion.answers.map(
@@ -1131,9 +1161,10 @@ export default function PracticeSession() {
                                                                 >
                                                                     {label}
                                                                 </span>
-                                                                {
-                                                                    answer.answer_text
-                                                                }
+                                                                {currentQuestion.question_type ===
+                                                                'image'
+                                                                    ? `Option ${label}`
+                                                                    : answer.answer_text}
                                                             </button>
                                                         );
                                                     },
@@ -1214,7 +1245,10 @@ export default function PracticeSession() {
                                                             }}
                                                             type="button"
                                                         >
-                                                            View Related Image
+                                                            {image.purpose ===
+                                                            'solution'
+                                                                ? 'View Solution Image'
+                                                                : 'View Related Image'}
                                                         </button>
                                                     ))}
                                                 </div>
@@ -1369,7 +1403,17 @@ export default function PracticeSession() {
                                                 <div className="practice-working-actions shrink-0">
                                                     <button
                                                         className="practice-ai-analyse practice-detailed-solution-button mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6255df] to-[#9053e8] px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-                                                        disabled={isAiAnalyzing}
+                                                        disabled={
+                                                            isAiAnalyzing ||
+                                                            currentQuestion.question_type ===
+                                                                'image'
+                                                        }
+                                                        title={
+                                                            currentQuestion.question_type ===
+                                                            'image'
+                                                                ? 'AI analysis is available for text-based questions.'
+                                                                : undefined
+                                                        }
                                                         onClick={analyseWorking}
                                                         type="button"
                                                     >
@@ -1518,7 +1562,11 @@ export default function PracticeSession() {
                                     className="practice-image-modal-title truncate text-lg font-bold text-[#171d4a]"
                                     id="related-image-title"
                                 >
-                                    Related Image
+                                    {selectedImage.purpose === 'question'
+                                        ? 'Question Image'
+                                        : selectedImage.purpose === 'solution'
+                                          ? 'Solution Image'
+                                          : 'Related Image'}
                                 </h2>
                                 <button
                                     aria-label="Close related image"
@@ -1539,7 +1587,11 @@ export default function PracticeSession() {
                                 </p>
                             ) : (
                                 <img
-                                    alt="Question diagram"
+                                    alt={
+                                        selectedImage.purpose === 'solution'
+                                            ? 'Solution explanation'
+                                            : 'Question diagram'
+                                    }
                                     className="practice-image-modal-image mt-5 max-h-[70vh] w-full rounded-2xl object-contain"
                                     onError={() => setImageLoadError(true)}
                                     src={selectedImage.url}

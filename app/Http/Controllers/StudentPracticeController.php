@@ -144,6 +144,7 @@ class StudentPracticeController extends Controller
                 'category_id',
                 'question_text',
                 'question_number',
+                'question_type',
                 'solution',
                 'year',
                 'difficulty',
@@ -156,6 +157,7 @@ class StudentPracticeController extends Controller
                 'category' => $question->category->name,
                 'question' => $question->question_text,
                 'question_number' => $question->question_number,
+                'question_type' => $question->question_type,
                 'solution' => $question->solution ?? '',
                 'year' => $question->year,
                 'difficulty' => $question->difficulty,
@@ -170,6 +172,7 @@ class StudentPracticeController extends Controller
                     fn (QuestionMedia $media): array => [
                         'id' => $media->id,
                         'kind' => $media->kind,
+                        'purpose' => $media->purpose,
                         'original_name' => $media->original_name,
                         'url' => Storage::disk('public')->url(
                             $media->file_path,
