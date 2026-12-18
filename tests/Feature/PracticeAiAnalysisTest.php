@@ -57,9 +57,9 @@ it('answers a question from its available options with each configured provider'
 
     $analysis = [
         'answer_label' => 'B',
-        'solution' => '5 + 19 = 24.',
+        'solution' => "**Result**\n\\[5 + 19 = 24\\]",
         'feedback' => 'Add 19 and 5 to get 24.',
-        'steps' => ['19 + 1 = 20', '20 + 4 = 24'],
+        'steps' => ['\(19 + 1 = 20\)', '\(20 + 4 = 24\)'],
     ];
     $analysisText = json_encode($analysis, JSON_THROW_ON_ERROR);
     $providerResponse = match ($provider) {
@@ -89,9 +89,9 @@ it('answers a question from its available options with each configured provider'
         ->assertOk()
         ->assertJsonPath('analysis.answer_label', 'B')
         ->assertJsonPath('analysis.answer_text', '24')
-        ->assertJsonPath('analysis.solution', '5 + 19 = 24.')
+        ->assertJsonPath('analysis.solution', "**Result**\n\\[5 + 19 = 24\\]")
         ->assertJsonPath('analysis.feedback', 'Add 19 and 5 to get 24.')
-        ->assertJsonPath('analysis.steps.1', '20 + 4 = 24');
+        ->assertJsonPath('analysis.steps.1', '\(20 + 4 = 24\)');
 
     Http::assertSent(function (Request $request) use (
         $provider,
@@ -118,6 +118,9 @@ it('answers a question from its available options with each configured provider'
         return is_string($prompt) &&
             str_contains($prompt, 'Question: '.$question->question_text) &&
             str_contains($prompt, "A) 23\nB) 24\nC) 25\nD) 26") &&
+            str_contains($prompt, 'Use LaTeX') &&
+            str_contains($prompt, '\frac{numerator}{denominator}') &&
+            str_contains($prompt, 'escape every LaTeX backslash in JSON strings') &&
             ! str_contains($prompt, '24 (must not be sent)') &&
             ! str_contains($prompt, 'Private reference solution') &&
             ! str_contains($serializedBody, 'image_url') &&

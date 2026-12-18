@@ -3,9 +3,11 @@ import StarterKit from '@tiptap/starter-kit';
 import Mathematics from '@tiptap/extension-mathematics';
 import katex from 'katex';
 import { createElement } from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import QuestionContent from '../resources/js/lib/QuestionContent';
+import QuestionEditor from '../resources/js/lib/QuestionEditor';
+import AiMathContent from '../resources/js/lib/AiMathContent';
 import clipboard from './ExamvedaQuestionClipboard.html?raw';
 import {
     questionHtml,
@@ -16,17 +18,16 @@ const results: { name: string; passed: boolean; error?: string }[] = [];
 const pendingTests: Promise<void>[] = [];
 
 function test(name: string, run: () => void | Promise<void>): void {
+    const previous = pendingTests.at(-1) ?? Promise.resolve();
     pendingTests.push(
-        Promise.resolve()
-            .then(run)
-            .then(
-                () => {
-                    results.push({ name, passed: true });
-                },
-                (error: unknown) => {
-                    results.push({ name, passed: false, error: String(error) });
-                },
-            ),
+        previous.then(run).then(
+            () => {
+                results.push({ name, passed: true });
+            },
+            (error: unknown) => {
+                results.push({ name, passed: false, error: String(error) });
+            },
+        ),
     );
 }
 
@@ -38,6 +39,16 @@ function assert(condition: unknown, message: string): asserts condition {
 
 function parse(html: string): Document {
     return new DOMParser().parseFromString(html, 'text/html');
+}
+
+async function waitForRender(isReady: () => boolean): Promise<void> {
+    for (let attempt = 0; attempt < 50; attempt++) {
+        if (isReady()) {
+            return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('Rendered content did not become ready');
 }
 
 test('Examveda clipboard keeps bold prose and one inline fraction without layout breaks', () => {
@@ -217,6 +228,54 @@ test('plain text keeps special characters and line breaks', () => {
     );
 });
 
+test('MathJax clipboard without outer MathML metadata still preserves its fraction', () => {
+    const copied = parse(clipboard);
+    copied
+        .querySelectorAll('[data-mathml]')
+        .forEach((node) => node.removeAttribute('data-mathml'));
+
+    const output = parse(questionPasteHtml(copied.body.innerHTML));
+
+    assert(
+        output.querySelectorAll('[data-latex]').length === 1,
+        'Rendered MathJax was lost or duplicated',
+    );
+    assert(
+        output.querySelector('[data-latex]')?.getAttribute('data-latex') ===
+            'p\\times q=p+q+\\frac{p}{q}\\text{,}',
+        'Metadata-free MathJax fraction was flattened',
+    );
+    assert(
+        !output.querySelector('.mfrac, .MathJax'),
+        'Source layout was preserved instead of an editable equation',
+    );
+});
+
+test('a fraction-only option copied from inside a MathJax equation keeps its numerator and denominator', () => {
+    const copied = parse(clipboard);
+    const fraction = copied.querySelector('.mfrac');
+    assert(fraction, 'Captured MathJax fraction is missing');
+    const tokens = fraction.querySelectorAll('.mi');
+    tokens[0].textContent = '1';
+    tokens[1].textContent = 'x+4';
+    const option = `<span class="mrow"><span class="mn">1</span><span class="mo">+</span>${fraction.outerHTML}</span>`;
+
+    const output = parse(questionPasteHtml(option));
+    const latex = output
+        .querySelector('[data-latex]')
+        ?.getAttribute('data-latex');
+
+    assert(latex === '1+\\frac{1}{x+4}', 'Option fraction became linear text');
+    assert(
+        output.querySelectorAll('[data-latex]').length === 1,
+        'Option equation was split',
+    );
+    assert(
+        parse(katex.renderToString(latex)).querySelector('mfrac'),
+        'Converted option does not render a fraction',
+    );
+});
+
 test('shared question renderer hydrates without literal HTML and updates formatted content safely', async () => {
     const content = questionPasteHtml(clipboard);
     const markup = renderToString(createElement(QuestionContent, { content }));
@@ -272,6 +331,233 @@ test('shared question renderer hydrates without literal HTML and updates formatt
         );
     } finally {
         root?.unmount();
+        container.remove();
+    }
+});
+
+test('option editors keep independent formatted values and allow optional E to be cleared', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    const values: Record<string, string> = {
+        A: '<p><strong>First</strong></p>',
+        B: '<p><span data-type="inline-math" data-latex="\\frac{1}{2}"></span></p>',
+        C: '3',
+        D: '4',
+        E: '',
+    };
+    const renderEditors = (): void =>
+        root.render(
+            createElement(
+                'div',
+                {},
+                ...Object.entries(values).map(([label, value]) =>
+                    createElement(QuestionEditor, {
+                        key: label,
+                        label: `Option ${label}`,
+                        compact: true,
+                        required: label !== 'E',
+                        value,
+                        onChange: (html) => {
+                            values[label] = html;
+                        },
+                    }),
+                ),
+            ),
+        );
+    const option = (label: string): HTMLElement & { editor: Editor } => {
+        const element = container.querySelector<
+            HTMLElement & { editor: Editor }
+        >(`[role="textbox"][aria-label="Option ${label}"]`);
+        assert(element, `Option ${label} editor is missing`);
+        return element;
+    };
+    try {
+        renderEditors();
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        assert(
+            container.querySelectorAll('[role="textbox"]').length === 5,
+            'Expected all five option editors',
+        );
+        assert(
+            option('A').getAttribute('aria-required') === 'true',
+            'Option A must remain required',
+        );
+        assert(
+            option('E').getAttribute('aria-required') === 'false',
+            'Option E must remain optional',
+        );
+        assert(
+            option('A').querySelector('strong')?.textContent === 'First',
+            'Existing option bold formatting was lost',
+        );
+        assert(
+            option('B').querySelector('.katex mfrac'),
+            'Existing option fraction was lost',
+        );
+
+        const copiedOption = parse(clipboard);
+        const fraction = copiedOption.querySelector('.mfrac');
+        assert(fraction, 'Captured fraction for option paste is missing');
+        const tokens = fraction.querySelectorAll('.mi');
+        tokens[0].textContent = '1';
+        tokens[1].textContent = 'x+4';
+        option('A').editor.commands.clearContent();
+        const data = new DataTransfer();
+        data.setData(
+            'text/html',
+            `<span class="mrow"><span class="mn">1</span><span class="mo">+</span>${fraction.outerHTML}</span>`,
+        );
+        data.setData('text/plain', '1+1x+4');
+        option('A').dispatchEvent(
+            new ClipboardEvent('paste', {
+                clipboardData: data,
+                bubbles: true,
+                cancelable: true,
+            }),
+        );
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        assert(
+            values.A.includes('data-latex="1+\\frac{1}{x+4}"'),
+            'Option paste event flattened the fraction',
+        );
+        assert(
+            option('A').querySelector('.katex mfrac'),
+            'Pasted option fraction is not displayed',
+        );
+
+        option('E').editor.view.pasteHTML(
+            '<p><strong>Fifth</strong> <span data-type="inline-math" data-latex="\\frac{3}{4}"></span></p>',
+        );
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        assert(
+            values.E.includes('<strong>Fifth</strong>') &&
+                values.E.includes('data-latex'),
+            'Formatted option was not sent to form state',
+        );
+        assert(
+            values.A.includes('data-latex="1+\\frac{1}{x+4}"') &&
+                values.C === '3',
+            'Editing one option changed another',
+        );
+
+        option('E').editor.commands.clearContent();
+        assert(
+            values.E === '',
+            'Cleared optional option must submit an empty string',
+        );
+        values.B =
+            '<p><strong>Updated</strong> <span data-type="inline-math" data-latex="\\frac{2}{3}"></span></p>';
+        renderEditors();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert(
+            option('B').querySelector('strong')?.textContent === 'Updated',
+            'Editing an existing option did not restore the new content',
+        );
+        assert(
+            option('B').editor.getHTML().includes('\\frac{2}{3}'),
+            'Updated option equation changed',
+        );
+    } finally {
+        root.unmount();
+        container.remove();
+    }
+});
+
+test('AI solution renders bold prose, multiline equations and fractions and safely updates legacy responses', async () => {
+    const content =
+        '**Result**\nInline \\(\\frac{1}{x}\\) and $x^2$.\n\\[\n\\frac{x+1}{x}\\times\\frac{x+4}{x+1}=\\frac{x+4}{x}\n\\]\n$$\\frac{3}{4}$$';
+    const markup = renderToString(createElement(AiMathContent, { content }));
+    const container = document.createElement('div');
+    container.innerHTML = markup;
+    document.body.append(container);
+    const errors: unknown[] = [];
+    const root = hydrateRoot(
+        container,
+        createElement(AiMathContent, { content }),
+        {
+            onRecoverableError: (error) => errors.push(error),
+        },
+    );
+    try {
+        await waitForRender(() =>
+            Boolean(
+                container.querySelector('.ai-math-content')?.hasChildNodes(),
+            ),
+        );
+        assert(
+            errors.length === 0,
+            'AI math renderer caused a hydration mismatch',
+        );
+        assert(
+            container.querySelector('strong')?.textContent === 'Result',
+            'AI bold emphasis was not rendered',
+        );
+        assert(
+            container.querySelectorAll('.katex').length === 4,
+            'AI math delimiters were not all rendered',
+        );
+        assert(
+            container.querySelectorAll('.katex-display').length === 2,
+            'Display equations did not stay on separate lines',
+        );
+        assert(
+            container.querySelectorAll('mfrac').length === 5,
+            'AI fractions were not rendered',
+        );
+        assert(
+            container.textContent?.includes('\nInline'),
+            'Prose line breaks were lost',
+        );
+
+        const legacy = 'Simplify (x+4)/x.\nKeep this explanation readable.';
+        root.render(createElement(AiMathContent, { content: legacy }));
+        await waitForRender(() => container.textContent === legacy);
+        assert(
+            container.textContent === legacy,
+            'Legacy plain text was changed',
+        );
+        assert(
+            !container.querySelector('.katex, strong'),
+            'Previous response markup was left behind',
+        );
+    } finally {
+        root.unmount();
+        container.remove();
+    }
+});
+
+test('AI solution never executes response HTML or trusted LaTeX and keeps invalid maths readable', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    const content =
+        '<script>alert(1)</script><img src=x onerror="alert(1)"> **Safe** \\(\\href{javascript:alert(1)}{click}\\) and \\(\\frac{1}\\).';
+    try {
+        root.render(createElement(AiMathContent, { content }));
+        await waitForRender(() =>
+            Boolean(
+                container.querySelector('.ai-math-content')?.hasChildNodes(),
+            ),
+        );
+        assert(
+            !container.querySelector('script, img, a, [onclick], [onerror]'),
+            'AI content introduced executable HTML',
+        );
+        assert(
+            container.querySelector('strong')?.textContent === 'Safe',
+            `Safe prose disappeared after malformed maths: ${container.innerHTML}`,
+        );
+        assert(
+            container.textContent?.includes('<script>alert(1)</script>'),
+            'Response HTML should remain inert text',
+        );
+        assert(
+            container.textContent?.includes('\\frac{1}'),
+            'Invalid maths did not stay readable',
+        );
+    } finally {
+        root.unmount();
         container.remove();
     }
 });

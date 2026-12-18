@@ -1116,22 +1116,21 @@ export default function AdminControls() {
                                                         ? ' (optional)'
                                                         : ''}
                                                 </FieldLabel>
-                                                <Input
-                                                    onChange={(event) =>
+                                                <QuestionEditor
+                                                    compact
+                                                    label={`Option ${option}`}
+                                                    onChange={(value) =>
                                                         setQuestionForm(
                                                             (current) => ({
                                                                 ...current,
                                                                 options: {
                                                                     ...current.options,
                                                                     [option]:
-                                                                        event
-                                                                            .target
-                                                                            .value,
+                                                                        value,
                                                                 },
                                                             }),
                                                         )
                                                     }
-                                                    placeholder={`Enter option ${option.toLowerCase()}`}
                                                     required={option !== 'E'}
                                                     value={
                                                         questionForm.options[
@@ -1161,17 +1160,21 @@ export default function AdminControls() {
                                             value={questionForm.correct_answer}
                                         />
                                         {questionForm.correct_answer && (
-                                            <p className="text-sm text-[#625964]">
+                                            <div className="text-sm text-[#625964]">
                                                 Selected answer:{' '}
-                                                {Object.entries(
-                                                    questionForm.options,
-                                                ).find(
-                                                    ([label]) =>
-                                                        label ===
-                                                        questionForm.correct_answer,
-                                                )?.[1] ||
-                                                    'Enter a value for the selected option.'}
-                                            </p>
+                                                <QuestionContent
+                                                    content={
+                                                        Object.entries(
+                                                            questionForm.options,
+                                                        ).find(
+                                                            ([label]) =>
+                                                                label ===
+                                                                questionForm.correct_answer,
+                                                        )?.[1] ||
+                                                        'Enter a value for the selected option.'
+                                                    }
+                                                />
+                                            </div>
                                         )}
                                     </div>
                                 </div>

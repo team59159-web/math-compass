@@ -91,7 +91,7 @@ await test('question paste preserves formatting, equations and safe edit round t
         ),
     );
     assert.ok(
-        results.total >= 9,
+        results.total >= 14,
         'Expected the full paste and hydration regression suite',
     );
 });

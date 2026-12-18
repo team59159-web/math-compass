@@ -1,5 +1,6 @@
 import { Head, router, useHttp, usePage } from '@inertiajs/react';
 import QuestionContent from '@/lib/QuestionContent';
+import AiMathContent from '@/lib/AiMathContent';
 import {
     useCallback,
     useEffect,
@@ -1090,7 +1091,7 @@ export default function PracticeSession() {
 
                                                         return (
                                                             <button
-                                                                className={`practice-answer-option flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                                                                className={`practice-answer-option flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
                                                                     isSelected
                                                                         ? 'border-[#713d78] text-[#39316e]'
                                                                         : 'border-[#dce0ef] text-[#59618d] hover:border-[#713d78]'
@@ -1135,14 +1136,16 @@ export default function PracticeSession() {
                                                                     className={`practice-answer-option-label flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
                                                                         isSelected
                                                                             ? 'border-[#713d78] bg-[#713d78] text-white'
-                                                                            : 'border-[#dce0ef] text-[#59618d]'
+                                                                            : 'border-[#dce0ef] text-black'
                                                                     }`}
                                                                 >
                                                                     {label}
                                                                 </span>
-                                                                {
-                                                                    answer.answer_text
-                                                                }
+                                                                <QuestionContent
+                                                                    content={
+                                                                        answer.answer_text
+                                                                    }
+                                                                />
                                                             </button>
                                                         );
                                                     },
@@ -1434,7 +1437,7 @@ export default function PracticeSession() {
                                                     <h3 className="practice-ai-analysis-title text-base font-bold text-[#168a55]">
                                                         AI Answer
                                                     </h3>
-                                                    <p className="practice-ai-correct-answer mt-3 rounded-xl bg-[#eefbf5] px-3 py-2 text-sm leading-6 text-[#168a55]">
+                                                    <div className="practice-ai-correct-answer mt-3 rounded-xl bg-[#eefbf5] px-3 py-2 text-sm leading-6 text-[#168a55]">
                                                         <strong>
                                                             Correct answer:{' '}
                                                             {
@@ -1442,20 +1445,26 @@ export default function PracticeSession() {
                                                             }
                                                         </strong>
                                                         {': '}
-                                                        {aiAnalysis.answer_text}
-                                                    </p>
+                                                        <QuestionContent
+                                                            content={
+                                                                aiAnalysis.answer_text
+                                                            }
+                                                        />
+                                                    </div>
                                                     <div className="practice-ai-solution-panel mt-3 rounded-xl bg-[#f5f6fa] px-4 py-3">
                                                         <p className="text-sm font-bold text-[#30365f]">
                                                             Solution
                                                         </p>
-                                                        <p className="mt-1 text-sm leading-6 text-[#59618d]">
-                                                            {
-                                                                aiAnalysis.solution
-                                                            }
-                                                        </p>
+                                                        <div className="mt-1 text-sm leading-6 text-[#59618d]">
+                                                            <AiMathContent
+                                                                content={
+                                                                    aiAnalysis.solution
+                                                                }
+                                                            />
+                                                        </div>
                                                         {aiAnalysis.steps
                                                             .length > 0 && (
-                                                            <ol className="practice-ai-feedback-steps mt-3 list-inside list-decimal space-y-1 text-sm leading-6 text-[#59618d]">
+                                                            <ol className="practice-ai-feedback-steps mt-3 list-outside list-decimal space-y-1 pl-5 text-sm leading-6 text-[#59618d]">
                                                                 {aiAnalysis.steps.map(
                                                                     (
                                                                         step,
@@ -1465,9 +1474,11 @@ export default function PracticeSession() {
                                                                             className="practice-ai-feedback-step"
                                                                             key={`${index}-${step}`}
                                                                         >
-                                                                            {
-                                                                                step
-                                                                            }
+                                                                            <AiMathContent
+                                                                                content={
+                                                                                    step
+                                                                                }
+                                                                            />
                                                                         </li>
                                                                     ),
                                                                 )}

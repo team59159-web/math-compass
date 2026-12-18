@@ -10,9 +10,15 @@ import 'katex/dist/katex.min.css';
 export default function QuestionEditor({
     value,
     onChange,
+    label = 'Question',
+    required = true,
+    compact = false,
 }: {
     value: string;
     onChange: (value: string) => void;
+    label?: string;
+    required?: boolean;
+    compact?: boolean;
 }) {
     const editor = useEditor({
         immediatelyRender: false,
@@ -66,10 +72,10 @@ export default function QuestionEditor({
         editorProps: {
             attributes: {
                 role: 'textbox',
-                'aria-label': 'Question',
-                'aria-required': 'true',
+                'aria-label': label,
+                'aria-required': String(required),
                 'aria-multiline': 'true',
-                class: 'question-rich-content min-h-32 px-4 py-3 outline-none',
+                class: `question-rich-content ${compact ? 'min-h-20 font-semibold' : 'min-h-32'} px-4 py-3 outline-none`,
             },
             transformPastedHTML: questionPasteHtml,
             handlePaste: (_view, event) => {
@@ -174,7 +180,7 @@ export default function QuestionEditor({
         <div className="rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] text-sm text-[#211B2D] focus-within:border-[#713D78]">
             <div
                 role="toolbar"
-                aria-label="Question formatting"
+                aria-label={`${label} formatting`}
                 className="flex flex-wrap gap-1 border-b border-[#E3D7E4] p-2"
             >
                 {buttons.map((button) => (

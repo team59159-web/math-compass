@@ -159,6 +159,73 @@ function pasteEquation(
     return node;
 }
 
+function mathJaxHtmlLatex(element: Element, depth = 0): string | null {
+    if (depth > 100) {
+        return null;
+    }
+    if (element.matches('.MJX_Assistive_MathML, .MJXp-rule')) {
+        return '';
+    }
+    const type = Array.from(element.classList)
+        .map((name) => name.replace(/^MJXp-/, ''))
+        .find((name) =>
+            [
+                'mi',
+                'mn',
+                'mo',
+                'mtext',
+                'mfrac',
+                'msup',
+                'msub',
+                'msubsup',
+            ].includes(name),
+        );
+    if (type && ['mi', 'mn', 'mo', 'mtext'].includes(type)) {
+        const token = element.ownerDocument.createElementNS(
+            'http://www.w3.org/1998/Math/MathML',
+            type,
+        );
+        token.textContent = element.textContent;
+        return mathMlLatex(token);
+    }
+    if (type && ['mfrac', 'msup', 'msub', 'msubsup'].includes(type)) {
+        let branches = Array.from(element.children).filter((child) =>
+            child.textContent?.trim(),
+        );
+        while (branches.length === 1 && branches[0].children.length > 0) {
+            branches = Array.from(branches[0].children).filter((child) =>
+                child.textContent?.trim(),
+            );
+        }
+        const parts = branches.map((child) =>
+            mathJaxHtmlLatex(child, depth + 1),
+        );
+        if (parts.includes(null)) {
+            return null;
+        }
+        if (type === 'mfrac' && parts.length === 2) {
+            return `\\frac{${parts[0]}}{${parts[1]}}`;
+        }
+        if (type === 'msup' && parts.length === 2) {
+            return `{${parts[0]}}^{${parts[1]}}`;
+        }
+        if (type === 'msub' && parts.length === 2) {
+            return `{${parts[0]}}_{${parts[1]}}`;
+        }
+        if (type === 'msubsup' && parts.length === 3) {
+            return `{${parts[0]}}_{${parts[1]}}^{${parts[2]}}`;
+        }
+        return null;
+    }
+    const parts = Array.from(element.children).map((child) =>
+        mathJaxHtmlLatex(child, depth + 1),
+    );
+    if (parts.includes(null)) {
+        return null;
+    }
+    return parts.join('');
+}
+
 export function questionPasteHtml(html: string): string {
     const document = new DOMParser().parseFromString(html, 'text/html');
     document.querySelectorAll('[data-mathml]').forEach((equation) => {
@@ -219,6 +286,30 @@ export function questionPasteHtml(html: string): string {
             );
         }
     });
+    document
+        .querySelectorAll(
+            '.MathJax, .math, .MJXp-math, .mrow, .mfrac, .MJXp-mfrac',
+        )
+        .forEach((equation) => {
+            if (
+                !document.body.contains(equation) ||
+                equation.closest('[data-latex]')
+            ) {
+                return;
+            }
+            const latex = mathJaxHtmlLatex(equation);
+            if (latex?.trim()) {
+                const wrapper =
+                    equation.closest<HTMLElement>(
+                        '.MathJax_Display, .MathJax_Preview',
+                    ) ?? equation;
+                const block =
+                    wrapper instanceof HTMLElement &&
+                    wrapper.classList.contains('MathJax_Display') &&
+                    wrapper.style.display !== 'inline';
+                wrapper.replaceWith(pasteEquation(document, latex, block));
+            }
+        });
     document
         .querySelectorAll(
             '.MathJax_Preview, .MJX_Assistive_MathML, script, style',

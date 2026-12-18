@@ -448,3 +448,8 @@ span.student-competition-name {
 .question-rich-content .katex {
     white-space: normal;
 }
+
+/* this is for option tollbar  */
+.answer-options-section .option-field [role='toolbar'] {
+    display: none;
+}

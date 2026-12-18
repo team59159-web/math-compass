@@ -9,6 +9,98 @@ use App\Models\QuestionMedia;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+test('formatted options survive creating and editing a question and are graded by their labels', function () {
+    $admin = Admin::create([
+        'name' => 'Admin',
+        'email' => 'admin@gmail.com',
+        'password' => '#321',
+    ]);
+    $competition = Competition::create([
+        'name' => 'Junior Maths',
+        'slug' => 'junior-maths',
+        'is_active' => true,
+    ]);
+    $category = Category::create([
+        'name' => 'Arithmetic',
+        'slug' => 'arithmetic',
+        'is_active' => true,
+    ]);
+    $fraction = '<p><span data-type="inline-math" data-latex="\frac{1}{2}"></span></p>';
+    $payload = [
+        'competition_id' => $competition->id,
+        'category_id' => $category->id,
+        'question' => '<p>Choose the <strong>fraction</strong>.</p>',
+        'options' => [
+            'A' => '<p><strong>First</strong><br>option</p>',
+            'B' => $fraction,
+            'C' => '<p>3<sup>2</sup></p>',
+            'D' => 'Legacy plain text',
+            'E' => '',
+        ],
+        'correct_answer' => 'B',
+        'year' => 2026,
+        'difficulty' => 'easy',
+        'status' => 'published',
+    ];
+
+    $created = $this->actingAs($admin, 'admin')
+        ->postJson(route('admin.questions.store'), $payload)
+        ->assertCreated()
+        ->assertJsonPath('question.correct_answer', $fraction)
+        ->assertJsonPath('question.answers.1.answer_text', $fraction)
+        ->assertJsonPath('question.answers.1.is_correct', true)
+        ->assertJsonCount(4, 'question.answers');
+
+    $questionId = $created->json('question.id');
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $questionId,
+        'label' => 'B',
+        'answer_text' => $fraction,
+        'is_correct' => true,
+    ]);
+    $this->assertDatabaseMissing('question_answers', [
+        'question_id' => $questionId,
+        'label' => 'E',
+    ]);
+
+    $payload['options']['E'] = '<p><strong>Updated</strong> <span data-type="inline-math" data-latex="\frac{3}{4}"></span></p>';
+    $payload['correct_answer'] = 'E';
+
+    $this->putJson(route('admin.questions.update', $questionId), $payload)
+        ->assertOk()
+        ->assertJsonPath('question.correct_answer', $payload['options']['E'])
+        ->assertJsonPath('question.answers.4.answer_text', $payload['options']['E'])
+        ->assertJsonPath('question.answers.4.is_correct', true)
+        ->assertJsonCount(5, 'question.answers');
+
+    $this->assertDatabaseHas('questions', [
+        'id' => $questionId,
+        'correct_answer' => $payload['options']['E'],
+    ]);
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $questionId,
+        'label' => 'E',
+        'answer_text' => $payload['options']['E'],
+        'is_correct' => true,
+    ]);
+    $this->assertDatabaseHas('question_answers', [
+        'question_id' => $questionId,
+        'label' => 'B',
+        'answer_text' => $fraction,
+        'is_correct' => false,
+    ]);
+
+    $this->get(route('practice'))->assertOk();
+    $this->postJson(route('practice.answers.store'), [
+        'question_id' => $questionId,
+        'selected_option' => 'E',
+    ])
+        ->assertOk()
+        ->assertJsonPath('is_correct', true)
+        ->assertJsonPath('correct_option', 'E')
+        ->assertJsonPath('score', 1);
+});
+
 test('the admin question list shows the latest added question first', function () {
     $admin = Admin::create([
         'name' => 'Admin',

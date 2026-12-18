@@ -329,6 +329,14 @@ class AiPracticeAnalysisService
             'Return only a JSON object with these exact fields:',
             '{"answer_label":"...","solution":"...","feedback":"...","steps":["..."]}',
             'Provide a clear step-by-step solution, concise encouraging feedback, and a short list of solution steps.',
+            'Use LaTeX for every mathematical expression in solution and steps: \( ... \) for inline maths and \[ ... \] for display equations. Write fractions as \frac{numerator}{denominator} and multiplication as \times, not slash fractions or asterisks.',
+            'Use plain prose with optional **bold** emphasis. Do not return HTML or fenced code blocks. Put the numbered solution steps only in the steps array, without numbering each string or repeating the list in solution.',
+            'Return valid JSON and escape every LaTeX backslash in JSON strings. For example: '.json_encode([
+                'answer_label' => '...',
+                'solution' => 'Simplifying gives \(\frac{x+4}{x}\).',
+                'feedback' => 'Cancel the common factors carefully.',
+                'steps' => ['Multiply the fractions: \[\frac{x+1}{x}\times\frac{x+4}{x+1}=\frac{x+4}{x}\]'],
+            ], JSON_THROW_ON_ERROR),
         ]);
     }
 
