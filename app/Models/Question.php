@@ -37,6 +37,9 @@ class Question extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /**
+     * @return HasMany<QuestionAnswer, $this>
+     */
     public function answers(): HasMany
     {
         return $this->hasMany(QuestionAnswer::class);
