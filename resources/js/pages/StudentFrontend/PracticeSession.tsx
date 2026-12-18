@@ -1068,16 +1068,51 @@ export default function PracticeSession() {
                                                 </p>
                                             )}
 
-                                            <div
-                                                role="heading"
-                                                aria-level={2}
-                                                className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl"
-                                            >
-                                                <QuestionContent
-                                                    content={
-                                                        currentQuestion.question
-                                                    }
-                                                />
+                                            <div className="practice-question-content mt-6">
+                                                <div
+                                                    role="heading"
+                                                    aria-level={2}
+                                                    className="practice-question-title custom-one text-[17px] leading-7 font-bold text-[#171d4a]"
+                                                >
+                                                    <QuestionContent
+                                                        content={
+                                                            currentQuestion.question
+                                                        }
+                                                    />
+                                                </div>
+                                                {imageMedia.length > 0 && (
+                                                    <div className="practice-question-images mt-4 flex flex-wrap gap-3">
+                                                        {imageMedia.map(
+                                                            (image, index) => (
+                                                                <button
+                                                                    aria-label={`Enlarge question image ${index + 1}`}
+                                                                    aria-haspopup="dialog"
+                                                                    className="practice-question-image-preview w-[30%] max-w-40 min-w-20 cursor-zoom-in overflow-hidden rounded-lg border border-[#dce0ef] bg-white p-1 transition hover:border-[#713d78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#713d78]"
+                                                                    key={
+                                                                        image.id
+                                                                    }
+                                                                    onClick={() => {
+                                                                        setSelectedImage(
+                                                                            image,
+                                                                        );
+                                                                        setImageLoadError(
+                                                                            false,
+                                                                        );
+                                                                    }}
+                                                                    type="button"
+                                                                >
+                                                                    <img
+                                                                        alt={`Question diagram ${index + 1}`}
+                                                                        className="max-h-40 w-full object-contain"
+                                                                        src={
+                                                                            image.url
+                                                                        }
+                                                                    />
+                                                                </button>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
 
                                             <div className="practice-answer-options mt-7 flex flex-col gap-3">
@@ -1193,8 +1228,7 @@ export default function PracticeSession() {
                                                 </button>
                                             </div>
 
-                                            {(pdfMedia.length > 0 ||
-                                                imageMedia.length > 0) && (
+                                            {pdfMedia.length > 0 && (
                                                 <div className="practice-question-media mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                                     {pdfMedia.map((pdf) => (
                                                         <button
@@ -1210,23 +1244,6 @@ export default function PracticeSession() {
                                                             type="button"
                                                         >
                                                             View PDF
-                                                        </button>
-                                                    ))}
-                                                    {imageMedia.map((image) => (
-                                                        <button
-                                                            className="practice-question-image-button min-h-12 w-full min-w-0 rounded-xl border border-[#7557e8] px-3 py-3 text-center text-sm leading-5 font-semibold break-words text-[#7557e8] hover:bg-[#f3f1ff]"
-                                                            key={image.id}
-                                                            onClick={() => {
-                                                                setSelectedImage(
-                                                                    image,
-                                                                );
-                                                                setImageLoadError(
-                                                                    false,
-                                                                );
-                                                            }}
-                                                            type="button"
-                                                        >
-                                                            View Related Image
                                                         </button>
                                                     ))}
                                                 </div>
@@ -1530,7 +1547,7 @@ export default function PracticeSession() {
                         role="dialog"
                     >
                         <div
-                            className="practice-image-modal w-full max-w-4xl rounded-3xl bg-white p-5 shadow-2xl"
+                            className="practice-image-modal max-h-[calc(100dvh-2.5rem)] w-full max-w-none overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
                             onClick={(event) => event.stopPropagation()}
                         >
                             <div className="practice-image-modal-header flex items-center justify-between gap-4">
