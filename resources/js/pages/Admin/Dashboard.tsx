@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as competitionsIndex } from '@/routes/admin/competitions';
@@ -277,7 +277,7 @@ export default function Dashboard() {
                                         No category data available.
                                     </p>
                                 ) : (
-                                    categoryCounts.map((category) => (
+                                    categoryCounts.slice(0, 4).map((category) => (
                                         <div
                                             className="category-bar-row"
                                             key={category.name}
@@ -298,6 +298,14 @@ export default function Dashboard() {
                                     ))
                                 )}
                             </div>
+                            {categoryCounts.length > 5 && (
+                                <Link
+                                    className="mt-5 inline-block text-sm font-medium text-[#713D78]"
+                                    href={categoriesIndex.url()}
+                                >
+                                    View More
+                                </Link>
+                            )}
                         </article>
                     </section>
 
