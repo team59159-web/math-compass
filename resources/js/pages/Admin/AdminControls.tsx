@@ -1,5 +1,8 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
+import QuestionEditor from '@/lib/QuestionEditor';
+import QuestionContent from '@/lib/QuestionContent';
+import { questionPlainText } from '@/lib/question-content';
 import {
     useEffect,
     useState,
@@ -290,9 +293,11 @@ export default function AdminControls() {
     const normalizedSearch = searchQuery.trim().toLowerCase();
     const visibleQuestions = normalizedSearch
         ? statusQuestions.filter((question) =>
-              [question.question, question.category, question.competition].some(
-                  (value) => value.toLowerCase().includes(normalizedSearch),
-              ),
+              [
+                  questionPlainText(question.question),
+                  question.category,
+                  question.competition,
+              ].some((value) => value.toLowerCase().includes(normalizedSearch)),
           )
         : statusQuestions;
     const emptyMessage = normalizedSearch
@@ -463,7 +468,11 @@ export default function AdminControls() {
     };
 
     const handleDeleteQuestion = async (question: QuestionRow) => {
-        if (!window.confirm(`Delete question "${question.question}"?`)) {
+        if (
+            !window.confirm(
+                `Delete question "${questionPlainText(question.question)}"?`,
+            )
+        ) {
             return;
         }
 
@@ -601,7 +610,11 @@ export default function AdminControls() {
                                                     {question.id}
                                                 </td>
                                                 <td className="question-text px-5 py-4 font-medium text-[#211B2D]">
-                                                    {question.question}
+                                                    <QuestionContent
+                                                        content={
+                                                            question.question
+                                                        }
+                                                    />
                                                 </td>
                                                 <td className="question-category px-5 py-4 text-[#625964]">
                                                     {question.category}
@@ -877,17 +890,13 @@ export default function AdminControls() {
                                         <FieldLabel required>
                                             Question
                                         </FieldLabel>
-                                        <textarea
-                                            className="question-textarea min-h-32 w-full resize-y rounded-xl border border-[#E3D7E4] bg-[#FFFCF7] px-4 py-3 text-sm text-[#211B2D] transition outline-none placeholder:text-[#807383] focus:border-[#713D78] focus:ring-4 focus:ring-[#713D78]/10"
-                                            onChange={(event) =>
+                                        <QuestionEditor
+                                            onChange={(value) =>
                                                 setQuestionForm((current) => ({
                                                     ...current,
-                                                    question:
-                                                        event.target.value,
+                                                    question: value,
                                                 }))
                                             }
-                                            placeholder="Enter the question"
-                                            required
                                             value={questionForm.question}
                                         />
                                     </div>

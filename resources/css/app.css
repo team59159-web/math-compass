@@ -409,3 +409,42 @@ span.student-competition-name {
     background-color: var(--student-cream);
     color: var(--student-accent);
 }
+
+.question-rich-content {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.question-rich-content p {
+    min-height: 1.5em;
+}
+.question-rich-content p + p {
+    margin-top: 0.5em;
+}
+.question-rich-content ul {
+    list-style: disc;
+    padding-left: 1.5em;
+}
+.question-rich-content ol {
+    list-style: decimal;
+    padding-left: 1.5em;
+}
+.question-rich-content blockquote {
+    border-left: 3px solid #e3d7e4;
+    padding-left: 1em;
+}
+.question-rich-content h1 {
+    font-size: 1.75em;
+}
+.question-rich-content h2 {
+    font-size: 1.5em;
+}
+.question-rich-content h3 {
+    font-size: 1.25em;
+}
+.question-rich-content [data-type='block-math'] {
+    display: block;
+    overflow-x: auto;
+}
+.question-rich-content .katex {
+    white-space: normal;
+}

@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as competitionsIndex } from '@/routes/admin/competitions';
 import { index as questionsIndex } from '@/routes/admin/questions';
+import QuestionContent from '@/lib/QuestionContent';
 import AdminSidebar from './AdminSidebar';
 
 type IconProps = {
@@ -342,7 +343,11 @@ export default function Dashboard() {
                                                 key={question.id}
                                             >
                                                 <td className="px-6 py-4 font-medium text-[#211B2D]">
-                                                    {question.question}
+                                                    <QuestionContent
+                                                        content={
+                                                            question.question
+                                                        }
+                                                    />
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     {question.category}

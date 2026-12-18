@@ -1,4 +1,5 @@
 import { Head, router, useHttp, usePage } from '@inertiajs/react';
+import QuestionContent from '@/lib/QuestionContent';
 import {
     useCallback,
     useEffect,
@@ -1066,9 +1067,17 @@ export default function PracticeSession() {
                                                 </p>
                                             )}
 
-                                            <h2 className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl">
-                                                {currentQuestion.question}
-                                            </h2>
+                                            <div
+                                                role="heading"
+                                                aria-level={2}
+                                                className="practice-question-title custom-one mt-6 text-xl leading-8 font-bold text-[#171d4a] sm:text-2xl"
+                                            >
+                                                <QuestionContent
+                                                    content={
+                                                        currentQuestion.question
+                                                    }
+                                                />
+                                            </div>
 
                                             <div className="practice-answer-options mt-7 flex flex-col gap-3">
                                                 {currentQuestion.answers.map(
