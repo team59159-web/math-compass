@@ -32,6 +32,10 @@ class PracticeAiAnalysisController extends Controller
                 'answers' => fn (HasMany $query) => $query
                     ->select(['id', 'question_id', 'label', 'answer_text'])
                     ->orderBy('label'),
+                'media' => fn (HasMany $query) => $query
+                    ->where('kind', 'image')
+                    ->select(['id', 'question_id', 'kind', 'file_path'])
+                    ->orderBy('id'),
             ])
             ->findOrFail($request->integer('question_id'));
 

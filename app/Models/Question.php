@@ -45,6 +45,9 @@ class Question extends Model
         return $this->hasMany(QuestionAnswer::class);
     }
 
+    /**
+     * @return HasMany<QuestionMedia, $this>
+     */
     public function media(): HasMany
     {
         return $this->hasMany(QuestionMedia::class);
