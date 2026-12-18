@@ -1448,8 +1448,11 @@ export default function PracticeSession() {
 
                                             {aiAnalysis && (
                                                 <div
+                                                    aria-label="AI Answer"
                                                     aria-live="polite"
-                                                    className="practice-ai-analysis-result mt-4 rounded-2xl border border-[#e1e4ef] bg-white px-5 py-4"
+                                                    className="practice-ai-analysis-result mt-4 max-h-64 shrink-0 overflow-y-auto overscroll-y-contain rounded-2xl border border-[#e1e4ef] bg-white px-5 py-4"
+                                                    role="region"
+                                                    tabIndex={0}
                                                 >
                                                     <h3 className="practice-ai-analysis-title text-base font-bold text-[#168a55]">
                                                         AI Answer

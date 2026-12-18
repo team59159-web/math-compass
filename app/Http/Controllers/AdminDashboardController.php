@@ -21,7 +21,8 @@ class AdminDashboardController extends Controller
         $categoryCounts = Category::query()
             ->where('is_active', true)
             ->withCount('questions')
-            ->orderByDesc('questions_count')
+            ->latest()
+            ->orderByDesc('id')
             ->get(['id', 'name'])
             ->map(fn (Category $category): array => [
                 'name' => $category->name,
